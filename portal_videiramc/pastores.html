@@ -103,8 +103,12 @@ main{padding:2rem var(--lado) 2.5rem}
 .retrato{display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;background:#3a1747}
 .retrato img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 20%}
 .retrato svg{width:35%;fill:none;stroke:#a6d388;stroke-width:1.25;stroke-linecap:round}
-.pastor h2{padding:.75rem .875rem .875rem;font-size:1.0625rem;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere}
-@media (min-width:40rem){.pastores{grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem}.pastor h2{padding:1rem 1.25rem 1.125rem;font-size:1.25rem}}
+.dados{padding:.75rem .875rem .875rem}
+.aniversario{display:flex;align-items:center;gap:.375rem;margin-top:.25rem;color:var(--suave);font-size:max(.875rem,12px);line-height:1.3}
+.aniversario svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--acao);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pastor h2{font-size:1.0625rem;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere}
+@media (min-width:40rem){.pastores{grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem}.dados{padding:1rem 1.25rem 1.125rem}.pastor h2{font-size:1.25rem}.aniversario{font-size:max(1rem,12px)}}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .aviso{margin-top:1.5rem;color:var(--suave)}
 .em-breve:not([hidden]){display:grid;justify-items:center;gap:1rem;margin-top:1.5rem;padding:3rem 1.5rem;border:1px solid var(--linha);border-radius:12px;background:var(--campo);text-align:center;font-size:1.1875rem;font-weight:600;text-wrap:balance}
 .em-breve svg{width:64px;height:64px;fill:none;stroke:var(--acao);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
@@ -171,6 +175,8 @@ footer :focus-visible{outline-color:var(--folha)}
   </div>
 </footer>
 
+<template id="bolo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8M2.5 21h19M4 16c1.3 0 1.3 1 2.7 1s1.3-1 2.6-1 1.4 1 2.7 1 1.4-1 2.7-1 1.3 1 2.6 1 1.4-1 2.7-1M12 11V7.5M12 4.5V3"/></svg></template>
+
 <dialog class="modal" id="modal-login" aria-labelledby="t-login">
   <svg class="rosto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg>
   <h2 id="t-login">Login</h2>
@@ -194,7 +200,7 @@ const rotulo = () => {
 $("tema").onclick = () => { raiz.dataset.tema = escuro() ? "light" : "dark"; try { localStorage.setItem("tema", raiz.dataset.tema); } catch (e) {} rotulo(); };
 sistema.addEventListener?.("change", rotulo); rotulo();
 
-/* Pastores: o servidor lê do Grex e manda só nome e foto */
+/* Pastores: o servidor lê do Grex e manda só nome, foto e dia do aniversário */
 (async () => {
   let lista = [];
   try {
@@ -206,7 +212,11 @@ sistema.addEventListener?.("change", rotulo); rotulo();
     const semFoto = () => foto.replaceChildren(document.querySelector("#login svg").cloneNode(true));
     if (p.foto) { const img = new Image(); img.onerror = semFoto; img.alt = ""; img.loading = "lazy"; img.src = p.foto; foto.append(img); }
     else semFoto();
-    n.append(foto, el("h2", "", p.nome)); return n;
+    const dados = el("div", "dados"); dados.append(el("h2", "", p.nome));
+    if (p.aniversario) {
+      const dia = el("p", "aniversario"); dia.append($("bolo").content.cloneNode(true), el("span", "so-leitor", "Aniversário: "), p.aniversario); dados.append(dia);
+    }
+    n.append(foto, dados); return n;
   }));
   $("aviso").hidden = true; $("em-breve").hidden = !!lista.length;
 })();

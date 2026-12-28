@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import threading
 import time
 import urllib.error
@@ -23,6 +24,8 @@ TOKEN = os.environ.get("GREX_TOKEN", "").strip()
 FUSO = ZoneInfo("America/Sao_Paulo")
 VALIDADE = 600      # segundos entre consultas, somando todos os visitantes (o Grex muda a cada 6 horas)
 ESPERA_ERRO = 60
+MESES = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro",
+         "novembro", "dezembro")
 CAPA_MAX = 1000     # reduz as capas para não pesar no Wi-Fi
 
 _trava = threading.Lock()
@@ -119,14 +122,24 @@ def interpretar(resposta, agora):
     return eventos, capas
 
 
+def _aniversario(valor):
+    """"05/03" vira "5 de março". O ano de nascimento não é usado."""
+    partes = re.fullmatch(r"(\d{1,2})/(\d{1,2})", _texto(valor))
+    if not partes or not 1 <= int(partes[2]) <= 12:
+        return ""
+    return f"{int(partes[1])} de {MESES[int(partes[2]) - 1]}"
+
+
 def interpretar_pastores(resposta):
-    """Só nome e foto de quem tem a função Pastor, em ordem alfabética."""
+    """Só nome, foto e dia do aniversário de quem tem a função Pastor, em ordem alfabética."""
     retratos, pastores = {}, []
     for p in resposta["pessoas"]:
         if _texto(p.get("funcao")).lower() not in ("pastor", "pastora") or not _texto(p.get("nome")):
             continue
+        nomes = _texto(p["nome"]).split()
         pastores.append({
-            "nome": _texto(p["nome"]),
+            "nome": " ".join(dict.fromkeys((nomes[0], nomes[-1]))),  # só o primeiro e o último
+            "aniversario": _aniversario(p.get("aniversario")),
             "foto": _imagem("pastores", p["id_grex"], p.get("foto_base64"), _retratos, retratos),
         })
     pastores.sort(key=lambda p: p["nome"].casefold())
@@ -162,7 +175,7 @@ def ler_eventos():
 
 
 def ler_pastores():
-    """Pastores com nome e foto. Numa falha, vale a última leitura."""
+    """Pastores para a página. Numa falha, vale a última leitura."""
     global _pastores, _retratos, _proxima_pastores
     if not TOKEN:
         return []
