@@ -1,13 +1,12 @@
-"""Serve o portal e informa à página o nome do Wi-Fi (SSID).
+"""Serve o portal e os dados das páginas: agenda, eventos e fotos.
 
 No computador: python servidor.py  (ou dois cliques em iniciar.bat)
-No deploy: Dockerfile, com o nome da rede na variável WIFI_NOME.
+No deploy: Dockerfile.
 A agenda e as fotos precisam das bibliotecas do requirements.txt.
 """
 import json
 import os
 import re
-import subprocess
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -19,36 +18,9 @@ from agenda import ler_agenda
 # 127.0.0.1 atende só este computador. O Dockerfile troca para 0.0.0.0:8080.
 ENDERECO = os.environ.get("HOST", "127.0.0.1")
 PORTA = int(os.environ.get("PORT", "8090"))
-# Num contêiner não há Wi-Fi para ler: vale o nome informado aqui.
-WIFI_NOME = os.environ.get("WIFI_NOME", "").strip()
 PASTA = Path(__file__).resolve().parent
 # Só as páginas são públicas; o resto da pasta não é servido.
 PAGINAS = {"/", "/index.html", "/agenda.html", "/eventos.html"}
-
-
-def extrair_ssid(texto):
-    # "SSID : nome". A linha do BSSID não casa, porque não começa com SSID.
-    achado = re.search(r"^[ \t]*SSID[ \t]*:[ \t]*(\S.*?)[ \t\r]*$", texto, re.MULTILINE)
-    return achado.group(1) if achado else None
-
-
-def ler_ssid():
-    """WIFI_NOME, se definido; senão, a rede em que este Windows está conectado, ou None."""
-    if WIFI_NOME:
-        return WIFI_NOME
-    try:
-        saida = subprocess.run(
-            ["netsh", "wlan", "show", "interfaces"],
-            capture_output=True, timeout=5, check=True,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        ).stdout
-        try:
-            texto = saida.decode("utf-8")
-        except UnicodeDecodeError:
-            texto = saida.decode("oem", errors="replace")
-        return extrair_ssid(texto)
-    except (OSError, subprocess.SubprocessError, LookupError):
-        return None
 
 
 class Portal(SimpleHTTPRequestHandler):
@@ -62,8 +34,6 @@ class Portal(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         rota = self.path.split("?")[0]
-        if rota == "/api/wifi":
-            return self.responder({"ssid": ler_ssid()})
         if rota == "/api/agenda":
             eventos = ler_agenda()
             return self.responder({"eventos": eventos}, 200 if eventos is not None else 502)

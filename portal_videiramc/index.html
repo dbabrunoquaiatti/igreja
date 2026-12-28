@@ -30,7 +30,7 @@ const CONFIG = {
   // Abre a tela de escrever avaliação no Google
   avaliacaoLink: "https://search.google.com/local/writereview?placeid=ChIJHZpv18tpzpQR3eoZBX_fB6A",
 
-  // De quantos em quantos minutos a velocidade e o nome do Wi-Fi são atualizados sozinhos
+  // De quantos em quantos minutos a velocidade do Wi-Fi é atualizada sozinha
   intervaloColetaMin: 5
 };
 /* ============================================================ */
@@ -109,7 +109,6 @@ h1{font-size:clamp(2.25rem,11vw,4rem);line-height:1;font-weight:700;letter-spaci
 .rede{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:.25rem .75rem;padding:.625rem 1.5rem .75rem;background:var(--folha);color:#231728}
 .rede :focus-visible{outline-color:#231728}
 .rede-titulo{grid-column:1/-1;font-size:.65625rem;line-height:1.3}
-.rede-titulo{min-width:0}.rede-titulo b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .medida{display:flex;align-items:center;gap:.5rem;min-width:0;font-size:.65625rem;line-height:1.2}
 .medida b{font-size:1.125rem;line-height:1.1;font-variant-numeric:tabular-nums}
 .nome-medida{display:block}
@@ -264,12 +263,12 @@ footer{padding:1.5rem 1.5rem max(2rem,env(safe-area-inset-bottom));text-align:ce
   <svg class="videira" viewBox="0 0 400 320" fill="none" aria-hidden="true"><g stroke="#a6d388" stroke-linecap="round"><path class="ramo" pathLength="1" d="M1700 30C1100-30 560 97 404 28 350 4 318 54 262 50S176 14 118 34" stroke-width="7"/><path class="ramo" pathLength="1" d="M222 42c4 22 2 40 0 66" stroke-width="6"/><path class="ramo" pathLength="1" d="M118 34c-28 10-34 42-12 48s32-24 10-30" stroke-width="4"/></g><g class="cacho"><g transform="translate(318 34) rotate(-18) scale(1.05)"><path d="M0 0C-14-16-38-14-44 2-36 6-34 10-36 16-52 18-58 34-52 48-42 44-34 46-30 52-32 68-18 84 0 96 18 84 32 68 30 52 34 46 42 44 52 48 58 34 52 18 36 16 34 10 36 6 44 2 38-14 14-16 0 0Z" fill="#a6d388"/><path d="M0 2V80M0 10-34 38M0 10 34 38M0 34-18 58M0 34 18 58" stroke="#5d8f47" stroke-width="2.5" stroke-linecap="round"/></g><circle cx="165" cy="124" r="20" fill="#ab78ba"/><ellipse cx="159" cy="116" rx="5" ry="3" transform="rotate(-35 159 116)" fill="#fff" opacity=".28"/><circle cx="202" cy="124" r="20" fill="#9561a5"/><ellipse cx="196" cy="116" rx="5" ry="3" transform="rotate(-35 196 116)" fill="#fff" opacity=".28"/><circle cx="242" cy="127" r="20" fill="#9561a5"/><ellipse cx="236" cy="119" rx="5" ry="3" transform="rotate(-35 236 119)" fill="#fff" opacity=".28"/><circle cx="276" cy="126" r="20" fill="#6d3c7b"/><ellipse cx="270" cy="118" rx="5" ry="3" transform="rotate(-35 270 118)" fill="#fff" opacity=".28"/><circle cx="147" cy="156" r="20" fill="#ab78ba"/><ellipse cx="141" cy="148" rx="5" ry="3" transform="rotate(-35 141 148)" fill="#fff" opacity=".28"/><circle cx="187" cy="159" r="20" fill="#ab78ba"/><ellipse cx="181" cy="151" rx="5" ry="3" transform="rotate(-35 181 151)" fill="#fff" opacity=".28"/><circle cx="223" cy="157" r="20" fill="#7f4c8f"/><ellipse cx="217" cy="149" rx="5" ry="3" transform="rotate(-35 217 149)" fill="#fff" opacity=".28"/><circle cx="260" cy="159" r="20" fill="#7f4c8f"/><ellipse cx="254" cy="151" rx="5" ry="3" transform="rotate(-35 254 151)" fill="#fff" opacity=".28"/><circle cx="298" cy="156" r="20" fill="#6d3c7b"/><ellipse cx="292" cy="148" rx="5" ry="3" transform="rotate(-35 292 148)" fill="#fff" opacity=".28"/><circle cx="167" cy="190" r="20" fill="#9561a5"/><ellipse cx="161" cy="182" rx="5" ry="3" transform="rotate(-35 161 182)" fill="#fff" opacity=".28"/><circle cx="203" cy="188" r="20" fill="#9561a5"/><ellipse cx="197" cy="180" rx="5" ry="3" transform="rotate(-35 197 180)" fill="#fff" opacity=".28"/><circle cx="242" cy="190" r="20" fill="#7f4c8f"/><ellipse cx="236" cy="182" rx="5" ry="3" transform="rotate(-35 236 182)" fill="#fff" opacity=".28"/><circle cx="279" cy="190" r="20" fill="#7f4c8f"/><ellipse cx="273" cy="182" rx="5" ry="3" transform="rotate(-35 273 182)" fill="#fff" opacity=".28"/><circle cx="186" cy="222" r="20" fill="#9561a5"/><ellipse cx="180" cy="214" rx="5" ry="3" transform="rotate(-35 180 214)" fill="#fff" opacity=".28"/><circle cx="222" cy="222" r="20" fill="#7f4c8f"/><ellipse cx="216" cy="214" rx="5" ry="3" transform="rotate(-35 216 214)" fill="#fff" opacity=".28"/><circle cx="258" cy="223" r="20" fill="#6d3c7b"/><ellipse cx="252" cy="215" rx="5" ry="3" transform="rotate(-35 252 215)" fill="#fff" opacity=".28"/><circle cx="202" cy="255" r="20" fill="#7f4c8f"/><ellipse cx="196" cy="247" rx="5" ry="3" transform="rotate(-35 196 247)" fill="#fff" opacity=".28"/><circle cx="241" cy="254" r="20" fill="#6d3c7b"/><ellipse cx="235" cy="246" rx="5" ry="3" transform="rotate(-35 235 246)" fill="#fff" opacity=".28"/><circle cx="224" cy="285" r="20" fill="#7f4c8f"/><ellipse cx="218" cy="277" rx="5" ry="3" transform="rotate(-35 218 277)" fill="#fff" opacity=".28"/><g transform="translate(541 49) rotate(24) scale(.7)"><path d="M0 0C-14-16-38-14-44 2-36 6-34 10-36 16-52 18-58 34-52 48-42 44-34 46-30 52-32 68-18 84 0 96 18 84 32 68 30 52 34 46 42 44 52 48 58 34 52 18 36 16 34 10 36 6 44 2 38-14 14-16 0 0Z" fill="#7fb364"/><path d="M0 2V80M0 10-34 38M0 10 34 38M0 34-18 58M0 34 18 58" stroke="#467536" stroke-width="2.5" stroke-linecap="round"/></g><g transform="translate(818 37) rotate(-14) scale(.9)"><path d="M0 0C-14-16-38-14-44 2-36 6-34 10-36 16-52 18-58 34-52 48-42 44-34 46-30 52-32 68-18 84 0 96 18 84 32 68 30 52 34 46 42 44 52 48 58 34 52 18 36 16 34 10 36 6 44 2 38-14 14-16 0 0Z" fill="#a6d388"/><path d="M0 2V80M0 10-34 38M0 10 34 38M0 34-18 58M0 34 18 58" stroke="#5d8f47" stroke-width="2.5" stroke-linecap="round"/></g><g transform="translate(196 38) rotate(48) scale(.62)"><path d="M0 0C-14-16-38-14-44 2-36 6-34 10-36 16-52 18-58 34-52 48-42 44-34 46-30 52-32 68-18 84 0 96 18 84 32 68 30 52 34 46 42 44 52 48 58 34 52 18 36 16 34 10 36 6 44 2 38-14 14-16 0 0Z" fill="#7fb364"/><path d="M0 2V80M0 10-34 38M0 10 34 38M0 34-18 58M0 34 18 58" stroke="#467536" stroke-width="2.5" stroke-linecap="round"/></g></g></svg>
   <div class="boas">
     <h1>Que bom ter você aqui</h1>
-    <p>Você já está no nosso Wi-Fi. Fique à vontade e aproveite o culto.</p>
+    <p>Neste portal você encontrará nossas chaves pix, eventos e mais.</p>
   </div>
 </header>
 
 <div class="rede so-js" id="rede" role="group" aria-label="Velocidade do Wi-Fi">
-  <p class="rede-titulo"><span id="rede-titulo">Velocidade do Wi-Fi agora, neste aparelho</span><b id="ssid">Wi-Fi não identificado</b></p>
+  <p class="rede-titulo"><span id="rede-titulo">Velocidade do Wi-Fi agora, neste aparelho</span></p>
   <p class="medida"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg><span><span class="nome-medida">Download</span><b id="descida">–</b> Mbps</span></p>
   <p class="medida"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg><span><span class="nome-medida">Upload</span><b id="subida">–</b> Mbps</span></p>
   <p class="so-leitor" id="rede-aviso" role="status"></p>
@@ -2850,13 +2849,6 @@ $("oferta").querySelector("summary").addEventListener("click", () => {
   // Em dados móveis ou economia de dados, medir gastaria o pacote da pessoa.
   const con = navigator.connection || {}, semMedir = () => con.saveData || con.type === "cellular";
   const INTERVALO = CONFIG.intervaloColetaMin * 60000;
-  // O navegador não enxerga o nome da rede: quem informa é o servidor.py.
-  async function lerSsid() {
-    let nome = "";
-    const p = comPrazo("api/wifi", {}, 6000);
-    try { const r = await p.resposta; if (r.ok) nome = (await r.json()).ssid; } catch (e) {} finally { p.fim(); }
-    $("ssid").textContent = $("ssid").title = nome || "Wi-Fi não identificado";
-  }
   let ocupado = false, atual = null;
   async function medir() {
     if (ocupado) return;
@@ -2875,7 +2867,7 @@ $("oferta").querySelector("summary").addEventListener("click", () => {
     }
     ocupado = false;
   }
-  // Depois da primeira medição, atualiza a cada INTERVALO com um teste bem menor (até 650 KB), junto com o nome da rede.
+  // Depois da primeira medição, atualiza a cada INTERVALO com um teste bem menor (até 650 KB).
   // Só enquanto a barra está na tela, para não ocupar o Wi-Fi do culto.
   let naTela = false;
   new IntersectionObserver(v => { naTela = v[0].isIntersecting; }).observe(rede);
@@ -2883,10 +2875,9 @@ $("oferta").querySelector("summary").addEventListener("click", () => {
   async function atualizar() {
     if (ocupado || !naTela || document.hidden || semMedir()) return;
     // Ainda sem nenhum valor: faz a medição completa.
-    if (!atual) { lerSsid(); return medir(); }
+    if (!atual) return medir();
     ocupado = true;
     try {
-      await lerSsid();
       // Tamanho para durar cerca de 0,2 s na velocidade atual
       const d = await descer(limite(atual[0] * 25000, 1e5, 5e5)), s = await subir([limite(atual[1] * 25000, 5e4, 15e4)]);
       // Média com o valor anterior: teste pequeno oscila mais
@@ -2897,7 +2888,6 @@ $("oferta").querySelector("summary").addEventListener("click", () => {
     finally { ocupado = false; }
   }
   setInterval(atualizar, INTERVALO);
-  lerSsid();
   // Mede sozinho ao abrir, menos no telão, em dados móveis ou se mediu há menos de um INTERVALO.
   let antes = null;
   try { antes = JSON.parse(sessionStorage.getItem("rede")); } catch (e) {}

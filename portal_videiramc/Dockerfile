@@ -5,7 +5,6 @@ ENV PYTHONUNBUFFERED=1 \
     HOST=0.0.0.0 \
     PORT=8080
 # Configure no deploy:
-#   WIFI_NOME → nome da rede Wi-Fi que aparece na barra de velocidade
 #   GREX_TOKEN → token do integrador, para a página de Eventos
 #   AGENDA_ID → outra agenda pública do Google (opcional)
 #   AGENDA_OCULTAR → palavras que escondem eventos, como "niver,reunião" (opcional)
