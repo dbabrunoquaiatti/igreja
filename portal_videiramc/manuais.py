@@ -18,8 +18,8 @@ EVENTOS = [
         "local": "Igreja Videira Santo André",
         "valores": ["R$ 300,00 pelos dois eventos, ou 4x de R$ 75,00 no Pix"],
         "link": "https://videiraabc.com.br/eventos/holy-fest-conferencia-2027",
-        # Capa pública, a mesma que a página de inscrição mostra
-        "capa": "https://firebasestorage.googleapis.com/v0/b/videira-sa.firebasestorage.app/o/eventos%2Fbanner%2Fholy-fest-conferencia-2027.png?alt=media&token=5032c30c-31e6-4ed2-ad81-b94ffe30efa5",
+        # A foto fica em capas.py
+        "capa": "api/eventos/holy-fest-conferencia-2027.jpg",
         "descricao": """Fala, Radical Livre!
 Chegou a hora de nos prepararmos para viver momentos históricos em 2027! 🔥
 Vem aí a Holy Fest 2027 – WE BELONG e a nossa Conferência dos Vencedores – PERTENCIMENTO!

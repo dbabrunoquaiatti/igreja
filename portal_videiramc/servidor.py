@@ -11,6 +11,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import capas
 import fotos
 import grex
 import manuais
@@ -46,6 +47,9 @@ class Portal(SimpleHTTPRequestHandler):
         capa = re.fullmatch(r"/api/eventos/(\d+-[0-9a-f]{10})\.jpg", rota)
         if capa:
             return self.responder_foto(grex.capa(capa.group(1)))
+        manual = re.fullmatch(r"/api/eventos/([a-z][a-z0-9-]*)\.jpg", rota)
+        if manual:
+            return self.responder_foto(capas.IMAGENS.get(manual.group(1)))
         retrato = re.fullmatch(r"/api/pastores/(\d+-[0-9a-f]{10})\.jpg", rota)
         if retrato:
             return self.responder_foto(grex.retrato(retrato.group(1)))

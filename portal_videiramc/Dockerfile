@@ -14,7 +14,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY servidor.py agenda.py fotos.py grex.py manuais.py index.html agenda.html eventos.html pastores.html ./
+COPY servidor.py agenda.py fotos.py grex.py manuais.py capas.py index.html agenda.html eventos.html pastores.html ./
 
 RUN groupadd -r appuser && useradd -r -g appuser -d /app appuser
 
