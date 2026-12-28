@@ -7,4 +7,6 @@ services:
     environment:
       # Nome da rede que aparece na página. Vazio, mostra "Wi-Fi não identificado".
       WIFI_NOME: "${WIFI_NOME:-}"
+      # Palavras que escondem eventos da agenda, separadas por vírgula. Ex.: niver,reunião
+      AGENDA_OCULTAR: "${AGENDA_OCULTAR:-}"
     restart: unless-stopped

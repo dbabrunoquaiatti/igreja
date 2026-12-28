@@ -6,10 +6,15 @@ ENV PYTHONUNBUFFERED=1 \
     PORT=8080
 # Configure no deploy:
 #   WIFI_NOME → nome da rede Wi-Fi que aparece na barra de velocidade
+#   AGENDA_ID → outra agenda pública do Google (opcional)
+#   AGENDA_OCULTAR → palavras que escondem eventos, como "niver,reunião" (opcional)
 
 WORKDIR /app
 
-COPY servidor.py index.html em-breve.html ./
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY servidor.py agenda.py index.html agenda.html em-breve.html ./
 
 RUN groupadd -r appuser && useradd -r -g appuser -d /app appuser
 

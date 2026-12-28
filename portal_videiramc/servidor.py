@@ -2,7 +2,7 @@
 
 No computador: python servidor.py  (ou dois cliques em iniciar.bat)
 No deploy: Dockerfile, com o nome da rede na variável WIFI_NOME.
-Só usa a biblioteca padrão do Python.
+A agenda precisa das bibliotecas do requirements.txt.
 """
 import json
 import os
@@ -12,6 +12,8 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from agenda import ler_agenda
+
 # 127.0.0.1 atende só este computador. O Dockerfile troca para 0.0.0.0:8080.
 ENDERECO = os.environ.get("HOST", "127.0.0.1")
 PORTA = int(os.environ.get("PORT", "8090"))
@@ -19,7 +21,7 @@ PORTA = int(os.environ.get("PORT", "8090"))
 WIFI_NOME = os.environ.get("WIFI_NOME", "").strip()
 PASTA = Path(__file__).resolve().parent
 # Só as páginas são públicas; o resto da pasta não é servido.
-PAGINAS = {"/", "/index.html", "/em-breve.html"}
+PAGINAS = {"/", "/index.html", "/agenda.html", "/em-breve.html"}
 
 
 def extrair_ssid(texto):
@@ -57,10 +59,17 @@ class Portal(SimpleHTTPRequestHandler):
         return super().send_head()
 
     def do_GET(self):
-        if self.path.split("?")[0] != "/api/wifi":
-            return super().do_GET()
-        corpo = json.dumps({"ssid": ler_ssid()}).encode()
-        self.send_response(200)
+        rota = self.path.split("?")[0]
+        if rota == "/api/wifi":
+            return self.responder({"ssid": ler_ssid()})
+        if rota == "/api/agenda":
+            eventos = ler_agenda()
+            return self.responder({"eventos": eventos}, 200 if eventos is not None else 502)
+        return super().do_GET()
+
+    def responder(self, dados, codigo=200):
+        corpo = json.dumps(dados).encode()
+        self.send_response(codigo)
         self.send_header("Content-Type", "application/json")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(corpo)))
