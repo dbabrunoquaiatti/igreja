@@ -271,6 +271,7 @@ const ATUALIZAR_MIN = 5;
 let eventos = null, falhou = false, lidoEm = 0, lendo = false;
 
 function quando(e) {
+  if (e.quando) return e.quando; // evento manual, com mais de uma data
   if (!e.inicio) return acabou(e) ? "Encerrado" : "Data a definir";
   const a = primeiro(e), b = ultimo(e), dm = { day: "numeric", month: "long" };
   if (acabou(e)) return (b > a ? (a.slice(0, 7) === b.slice(0, 7) ? +a.slice(8) : formatar(a, dm)) + " a " : "") + formatar(b, { ...dm, year: "numeric" });
@@ -308,7 +309,9 @@ function descricao(texto) {
 
 function capa(e) {
   const n = el("div", "capa" + (e.capa ? "" : " padrao")), img = el("img");
-  img.alt = ""; img.src = e.capa || document.querySelector(".marca img").src; n.append(img); return n;
+  const logo = document.querySelector(".marca img").src;
+  img.onerror = () => { img.onerror = null; n.classList.add("padrao"); img.src = logo; };
+  img.alt = ""; img.src = e.capa || logo; n.append(img); return n;
 }
 
 // Local, valores e prazo, iguais no destaque, nos cartões e no modal.

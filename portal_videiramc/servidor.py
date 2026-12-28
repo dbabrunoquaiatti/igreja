@@ -13,6 +13,7 @@ from pathlib import Path
 
 import fotos
 import grex
+import manuais
 from agenda import ler_agenda
 
 # 127.0.0.1 atende só este computador. O Dockerfile troca para 0.0.0.0:8080.
@@ -51,7 +52,7 @@ class Portal(SimpleHTTPRequestHandler):
         if rota == "/api/pastores":
             return self.responder({"pastores": grex.ler_pastores()})
         if rota == "/api/eventos":
-            return self.responder({"eventos": grex.ler_eventos(), "situacao": grex.situacao})
+            return self.responder({"eventos": manuais.juntar(grex.ler_eventos()), "situacao": grex.situacao})
         return super().do_GET()
 
     def responder_foto(self, corpo):
