@@ -75,7 +75,7 @@ h1{font-size:clamp(2.25rem,11vw,3.25rem);line-height:1;font-weight:700;letter-sp
 main{padding:2rem var(--lado) 2.5rem}
 .destaque{display:grid;gap:1.25rem;margin-top:1.25rem;padding:1.5rem;border-radius:12px;background:var(--uva);color:var(--sobre-uva)}
 .destaque :focus-visible{outline-color:var(--folha)}
-.destaque h2{font-size:clamp(1.625rem,7vw,2.5rem);line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:balance}
+.destaque h3{font-size:clamp(1.625rem,7vw,2.5rem);line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:balance}
 .destaque p{color:var(--sobre-uva-suave)}
 .destaque .falta{margin-top:.5rem;color:var(--folha);font-size:1.0625rem;font-weight:600}
 .falta b{margin:0 .35rem;font-size:2.25rem;line-height:1;letter-spacing:-.03em}
@@ -95,15 +95,18 @@ summary::-webkit-details-marker{display:none}
 .salvar{display:inline-flex;align-items:center;min-height:44px;color:var(--acao);font-weight:600;font-size:.9375rem;text-underline-offset:.2em}
 .destaque .salvar{color:var(--folha)}
 .mes{padding-top:1.5rem}
-.mes h2{font-size:1.375rem;line-height:1.2;letter-spacing:-.015em}
-.mes h2::first-letter{text-transform:uppercase}
+.secao{margin-top:1.5rem;font-size:1.625rem;line-height:1.2;letter-spacing:-.02em}
+#encerrados{margin-top:2.5rem;padding-top:.5rem;border-top:1px solid var(--linha)}
+.mes h3{font-size:1.25rem;line-height:1.2;letter-spacing:-.015em}
+.mes h3::first-letter{text-transform:uppercase}
 .grade{display:grid;gap:.75rem;margin-top:.875rem}
 .cartao{display:flex;flex-direction:column;padding:1.125rem 1.25rem .5rem;border:1px solid var(--linha);border-radius:12px;background:var(--campo)}
 .cartao .quando{color:var(--acao);font-weight:600;font-size:.9375rem}
-.cartao h3{margin-top:.125rem;font-size:1.1875rem;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
+.cartao h4{margin-top:.125rem;font-size:1.1875rem;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
 .cartao p{overflow-wrap:anywhere}
 .lugar,.descricao{color:var(--suave);font-size:.9375rem}
 .lugar{margin-top:.25rem}
+.lugar:last-child{margin-bottom:.625rem}
 .lugar a{color:inherit;text-underline-offset:.2em}
 .descricao{white-space:pre-line}
 .descricao a{color:var(--acao)}
@@ -129,8 +132,16 @@ summary::-webkit-details-marker{display:none}
 
 <main>
   <h1>Eventos</h1>
-  <section class="destaque" id="destaque" aria-label="Próximo evento" hidden></section>
-  <div id="eventos" aria-live="polite"></div>
+  <section id="proximos">
+    <h2 class="secao">Próximos Eventos</h2>
+    <div class="destaque" id="destaque" hidden></div>
+    <div id="eventos" aria-live="polite"></div>
+  </section>
+  <section id="encerrados" hidden>
+    <h2 class="secao">Eventos Encerrados</h2>
+    <div class="grade"></div>
+  </section>
+  <div id="vazio"></div>
 </main>
 
 <template id="sem-eventos"><div class="vazio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.5 20h19L12 3.5ZM12 10v4.5M12 17.25v.01"/></svg><p>Não Foram encontrados eventos via Grex.</p></div></template>
@@ -168,7 +179,7 @@ const nomeMes = m => formatar(m + "-01", { month: "long" }) + " de " + m.slice(0
 const primeiro = e => e.inicio.slice(0, 10);
 // Quem termina de madrugada conta só no dia em que começou.
 const ultimo = e => { const f = (e.fim || e.inicio).slice(0, 10); return f > primeiro(e) && e.fim.slice(11) <= "06:00" ? somar(f, -1) : f; };
-const acabou = e => e.fim && e.fim < agora();
+const acabou = e => e.encerrado || (e.fim && e.fim < agora());
 
 /* Eventos do Grex, lidos pelo servidor em api/eventos. Não usa a agenda do Google. */
 const ATUALIZAR_MIN = 5;
@@ -176,8 +187,9 @@ const ATUALIZAR_MIN = 5;
 let eventos = null, falhou = false, lidoEm = 0, lendo = false;
 
 function quando(e) {
-  if (!e.inicio) return "Data a definir";
+  if (!e.inicio) return acabou(e) ? "Encerrado" : "Data a definir";
   const a = primeiro(e), b = ultimo(e), dm = { day: "numeric", month: "long" };
+  if (acabou(e)) return (b > a ? (a.slice(0, 7) === b.slice(0, 7) ? +a.slice(8) : formatar(a, dm)) + " a " : "") + formatar(b, { ...dm, year: "numeric" });
   if (b > a) return (a.slice(0, 7) === b.slice(0, 7) ? +a.slice(8) : formatar(a, dm)) + " a " + formatar(b, dm) + ", a partir das " + hora(e.inicio);
   return formatar(a, { weekday: "long", ...dm }).replace(/^./, l => l.toUpperCase()) + ", " + hora(e.inicio);
 }
@@ -217,16 +229,17 @@ function capa(e) {
 function detalhes(e) {
   const n = [];
   if (e.local) n.push(lugar(e));
-  for (const v of e.valores) n.push(el("p", "info", v));
-  if (e.situacao) n.push(el("p", "info", e.situacao));
+  if (!acabou(e)) for (const v of e.valores) n.push(el("p", "info", v));
+  if (acabou(e)) { /* sem valores nem inscrição */ }
+  else if (e.situacao) n.push(el("p", "info", e.situacao));
   else if (e.prazo) n.push(el("p", "info", "Inscrições até " + formatar(e.prazo, { day: "numeric", month: "long" }) + ", " + hora(e.prazo)));
   if (e.descricao) { const d = el("details"); d.append(el("summary", "", "Sobre o evento"), descricao(e.descricao)); n.push(d); }
-  return [...n, acoes(e)];
+  return acabou(e) ? n : [...n, acoes(e)];
 }
 
 function cartao(e) {
   const n = el("article", "cartao");
-  n.append(capa(e), el("p", "quando", quando(e)), el("h3", "", e.titulo), ...detalhes(e));
+  n.append(capa(e), el("p", "quando", quando(e)), el("h4", "", e.titulo), ...detalhes(e));
   return n;
 }
 
@@ -236,20 +249,25 @@ function desenharDestaque(e) {
   const texto = el("div"), f = el("p", "falta"), dias = e.inicio ? Math.round((data(primeiro(e)) - data(agora())) / 864e5) : null;
   if (dias > 1) f.append("Faltam", el("b", "", dias), "dias");
   else if (e.inicio) f.textContent = dias === 1 ? "É amanhã" : dias === 0 ? "É hoje" : "Acontecendo agora";
-  texto.append(el("p", "", e.tipo || "Próximo evento"), el("h2", "", e.titulo), el("p", "quando", quando(e)), ...(f.childNodes.length ? [f] : []), ...detalhes(e));
+  texto.append(el("p", "", e.tipo || "Próximo evento"), el("h3", "", e.titulo), el("p", "quando", quando(e)), ...(f.childNodes.length ? [f] : []), ...detalhes(e));
   caixa.replaceChildren(capa(e), texto);
 }
 
 function desenhar() {
-  const caixa = $("eventos"), lista = (eventos || []).filter(e => !acabou(e)), meses = new Map();
+  const caixa = $("eventos"), todos = eventos || [], lista = todos.filter(e => !acabou(e)), meses = new Map();
+  // O servidor manda do mais antigo para o mais novo; nos encerrados, o mais recente vem primeiro.
+  const passados = todos.filter(acabou).reverse(), nada = !todos.length && (!!eventos || falhou);
+  $("proximos").hidden = nada; $("encerrados").hidden = !passados.length;
+  $("encerrados").querySelector(".grade").replaceChildren(...passados.map(cartao));
+  $("vazio").replaceChildren(...(nada ? [$("sem-eventos").content.cloneNode(true)] : []));
   desenharDestaque(lista[0]);
   if (!eventos && !falhou) { caixa.replaceChildren(el("p", "aviso", "Carregando…")); return; }
-  if (!lista.length) { caixa.replaceChildren($("sem-eventos").content.cloneNode(true)); return; }
+  if (!lista.length) { caixa.replaceChildren(el("p", "aviso", "Nenhum próximo evento no momento.")); return; }
   // O destaque já mostra o primeiro.
   for (const e of lista.slice(1)) { const m = e.inicio.slice(0, 7); meses.set(m, [...(meses.get(m) || []), e]); }
   caixa.replaceChildren(...[...meses].map(([m, itens]) => {
     const s = el("section", "mes"), g = el("div", "grade");
-    g.append(...itens.map(cartao)); s.append(el("h2", "", m ? nomeMes(m) : "Data a definir"), g); return s;
+    g.append(...itens.map(cartao)); s.append(el("h3", "", m ? nomeMes(m) : "Data a definir"), g); return s;
   }));
 }
 

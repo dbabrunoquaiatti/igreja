@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 
 from PIL import Image
 
-ENDERECO = "https://videiramc.qbdigital.com.br/webhook/grex-eventos?status=ativos"
+ENDERECO = "https://videiramc.qbdigital.com.br/webhook/grex-eventos"
 TOKEN = os.environ.get("GREX_TOKEN", "").strip()
 FUSO = ZoneInfo("America/Sao_Paulo")
 VALIDADE = 600      # segundos entre consultas, somando todos os visitantes (o Grex muda a cada 6 horas)
@@ -90,7 +90,7 @@ def _publico(e, agora, capas):
     return {
         "titulo": _texto(e.get("nome")) or "Evento",
         "tipo": _texto(e.get("tipo_descricao")),
-        "andamento": e.get("status") == "inProgress",
+        "encerrado": e.get("status") == "finished",
         "inicio": inicio.strftime("%Y-%m-%dT%H:%M") if inicio else "",
         "fim": fim.strftime("%Y-%m-%dT%H:%M") if fim else "",
         "local": endereco if cidade.split("/")[0].lower() in endereco.lower() else ", ".join(p for p in (endereco, cidade) if p),
@@ -106,7 +106,7 @@ def _publico(e, agora, capas):
 def interpretar(resposta, agora):
     capas, eventos = {}, []
     for e in resposta["eventos"]:
-        if e.get("status") not in ("notStarted", "inProgress"):
+        if e.get("status") not in ("notStarted", "inProgress", "finished"):
             continue
         try:
             eventos.append(_publico(e, agora, capas))
