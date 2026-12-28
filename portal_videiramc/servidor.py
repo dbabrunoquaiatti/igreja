@@ -21,7 +21,7 @@ PORTA = int(os.environ.get("PORT", "8090"))
 WIFI_NOME = os.environ.get("WIFI_NOME", "").strip()
 PASTA = Path(__file__).resolve().parent
 # Só as páginas são públicas; o resto da pasta não é servido.
-PAGINAS = {"/", "/index.html", "/agenda.html", "/em-breve.html"}
+PAGINAS = {"/", "/index.html", "/agenda.html", "/eventos.html"}
 
 
 def extrair_ssid(texto):
@@ -49,6 +49,11 @@ def ler_ssid():
         return None
 
 
+def ler_eventos_grex():
+    """Eventos do Grex, no mesmo formato de agenda.py. A leitura do Grex ainda não foi ligada."""
+    return []
+
+
 class Portal(SimpleHTTPRequestHandler):
     timeout = 30  # solta conexões paradas
 
@@ -65,6 +70,8 @@ class Portal(SimpleHTTPRequestHandler):
         if rota == "/api/agenda":
             eventos = ler_agenda()
             return self.responder({"eventos": eventos}, 200 if eventos is not None else 502)
+        if rota == "/api/eventos":
+            return self.responder({"eventos": ler_eventos_grex()})
         return super().do_GET()
 
     def responder(self, dados, codigo=200):

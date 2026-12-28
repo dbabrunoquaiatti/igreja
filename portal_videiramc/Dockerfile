@@ -14,7 +14,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY servidor.py agenda.py index.html agenda.html em-breve.html ./
+COPY servidor.py agenda.py index.html agenda.html eventos.html ./
 
 RUN groupadd -r appuser && useradd -r -g appuser -d /app appuser
 
@@ -23,7 +23,7 @@ USER appuser
 EXPOSE 8080
 
 HEALTHCHECK --interval=60s --timeout=5s --start-period=5s \
-    CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['PORT'] + '/em-breve.html', timeout=4)"]
+    CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['PORT'] + '/eventos.html', timeout=4)"]
 
 # O servidor encerra com SIGINT (Ctrl+C)
 STOPSIGNAL SIGINT

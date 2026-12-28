@@ -23,12 +23,13 @@ try { const t = localStorage.getItem("tema"); if (t === "dark" || t === "light")
 :root[data-tema=dark]{color-scheme:dark;--fundo:#1a1220;--tinta:#f1eaf3;--suave:#b9a9c0;--linha:#43334b;--uva:#3a1747;--acao:#a6d388;--sobre-acao:#16240f;--campo:#261b2d;--contorno:#8f7c98;--erro:#ffa9a9;}
 @media (prefers-color-scheme:dark){:root:not([data-tema=light]){color-scheme:dark;--fundo:#1a1220;--tinta:#f1eaf3;--suave:#b9a9c0;--linha:#43334b;--uva:#3a1747;--acao:#a6d388;--sobre-acao:#16240f;--campo:#261b2d;--contorno:#8f7c98;--erro:#ffa9a9;}}
 *{box-sizing:border-box;margin:0}
+html{overflow-y:scroll} /* a barra de rolagem sempre ocupa o mesmo espaço: o menu não se mexe entre as páginas */
 body{font:400 1.0625rem/1.5 "Bricolage",system-ui,sans-serif;background:var(--fundo);color:var(--tinta);-webkit-text-size-adjust:100%}
 [hidden],html:not(.js) .so-js{display:none!important}
 button,a,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acao);outline-offset:3px}
 
-:root{--lado:max(1.5rem,calc((100% - 68rem)/2));--realce:#e6efe2}
+:root{--lado:1.5rem;--realce:#e6efe2}
 :root[data-tema=dark]{--realce:#33402f}
 @media (prefers-color-scheme:dark){:root:not([data-tema=light]){--realce:#33402f}}
 .topo{position:relative;overflow:hidden;background:var(--uva);color:var(--sobre-uva);padding:max(1.25rem,env(safe-area-inset-top)) var(--lado) 1rem}
@@ -51,8 +52,21 @@ a.marca-link{color:inherit;text-decoration:none}
 .atalho span{display:flex;align-items:center;height:32px;padding:0 .5rem;color:#fff;font-size:.875rem;font-weight:600}
 .atalho.entrar span{gap:.375rem;padding:0 .75rem;border:1.5px solid currentColor;border-radius:16px}
 .atalho svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+button.atalho{padding:0;border:0;background:none;cursor:pointer}
+/* Login: janela sobre a página, com o resto ofuscado */
+.modal{width:min(24rem,calc(100% - 3rem));margin:auto;padding:2rem 1.5rem 1.5rem;border:0;border-radius:16px;background:var(--fundo);color:var(--tinta);text-align:center}
+.modal::backdrop{background:rgba(26,18,32,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.modal .rosto{width:48px;height:48px;fill:none;stroke:var(--acao);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.modal h2{margin-top:.5rem;font-size:1.75rem;line-height:1.2;letter-spacing:-.02em}
+.modal .obra{margin-top:.25rem;color:var(--acao);font-weight:600}
+.modal p+p{margin-top:.75rem;color:var(--suave)}
+.modal button{width:100%;min-height:50px;margin-top:1.5rem;border:0;border-radius:8px;background:var(--acao);color:var(--sobre-acao);font-weight:600;cursor:pointer}
+html:has(.modal[open]){overflow:hidden;scrollbar-gutter:stable}
 @media (max-width:359px){.acoes{gap:.25rem}.atalho span{font-size:.8125rem}}
 .atalho[aria-current] span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.35em}
+/* Mesmas margens do menu da página inicial */
+@media (min-width:48rem){:root{--lado:max(2.5rem,calc((100% - 56rem)/2))}.topo{padding-top:1.75rem}}
+@media (min-width:72rem){:root{--lado:max(2.5rem,calc((100% - 92rem)/2))}.topo{padding-top:1.25rem}}
 h1{font-size:clamp(2.25rem,11vw,3.25rem);line-height:1;font-weight:700;letter-spacing:-.025em}
 
 main{padding:2rem var(--lado) 2.5rem}
@@ -82,7 +96,7 @@ main{padding:2rem var(--lado) 2.5rem}
 .dia{display:grid;grid-template-columns:3.5rem 1fr;gap:0 1rem;padding:1.125rem 0;border-top:1px solid var(--linha)}
 .data{line-height:1.1;text-align:center}
 .data b{display:block;font-size:1.875rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.data span{color:var(--suave);font-size:.875rem}
+.data span{display:block;color:var(--suave);font-size:.875rem;white-space:nowrap}
 .dia.hoje .data{align-self:start;padding:.5rem 0;border-radius:12px;background:var(--realce)}
 .dia.hoje .data span{color:inherit}
 .evento+.evento{margin-top:1.125rem}
@@ -116,9 +130,9 @@ main{padding:2rem var(--lado) 2.5rem}
     <a class="marca-link" href="index.html" aria-label="Igreja Videira Mauá Centro, página inicial"><span class="marca"><img src="data:image/png;base64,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" alt="" width="36" height="40"><span class="nome">Igreja Videira<br>Mauá Centro</span></span></a>
     <div class="acoes">
       <a class="atalho" href="agenda.html" aria-current="page"><span>Agenda</span></a>
-      <a class="atalho" href="em-breve.html#eventos"><span>Eventos</span></a>
+      <a class="atalho" href="eventos.html"><span>Eventos</span></a>
       <button class="tema so-js" id="tema" type="button" role="switch" aria-checked="false" aria-label="Modo escuro"><span class="trilho"><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><span class="botao-tema"><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></span></button>
-      <a class="atalho entrar" href="em-breve.html#login"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg>Login</span></a>
+      <button class="atalho entrar so-js" id="login" type="button" aria-haspopup="dialog"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg>Login</span></button>
     </div>
   </div>
 </header>
@@ -146,6 +160,14 @@ main{padding:2rem var(--lado) 2.5rem}
   </div>
 </main>
 
+<dialog class="modal" id="modal-login" aria-labelledby="t-login">
+  <svg class="rosto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+  <h2 id="t-login">Login</h2>
+  <p class="obra">Em construção</p>
+  <p>Ainda estamos preparando esta área. Em breve você poderá entrar por aqui.</p>
+  <button type="button" id="fechar-login">Entendi</button>
+</dialog>
+
 <script>
 /* A mesma agenda é lida pelo servidor (agenda.py). Se trocar aqui, troque lá ou na variável AGENDA_ID. */
 const AGENDA_ID = "gpb78uq4ffd9cq9c816pdne7mo@group.calendar.google.com";
@@ -167,7 +189,7 @@ const formatar = (d, o) => data(d).toLocaleDateString("pt-BR", { timeZone: "UTC"
 const somar = (d, n) => { const x = data(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const somarMes = (m, n) => { const x = new Date(m + "-01T12:00:00Z"); x.setUTCMonth(x.getUTCMonth() + n); return x.toISOString().slice(0, 7); };
 const hora = d => { const [h, m] = d.slice(11).split(":"); return +h + "h" + (m === "00" ? "" : m); };
-const nomeMes = m => formatar(m + "-01", { month: "long" }) + (m.slice(0, 4) === agora().slice(0, 4) ? "" : " de " + m.slice(0, 4));
+const nomeMes = m => formatar(m + "-01", { month: "long" }) + " de " + m.slice(0, 4);
 const primeiro = e => e.inicio.slice(0, 10);
 // Quem termina de madrugada conta só no dia em que começou.
 const ultimo = e => { const f = e.fim.slice(0, 10); return !e.diaInteiro && f > primeiro(e) && e.fim.slice(11) <= "06:00" ? somar(f, -1) : f; };
@@ -178,7 +200,7 @@ let eventos = null, falhou = false, mes = agora().slice(0, 7), dia = null, lidoE
 
 // Pesquisa sem diferenciar acento nem maiúscula; todas as palavras precisam aparecer.
 const simples = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const achou = e => { const t = simples([e.titulo, e.local, e.descricao, formatar(primeiro(e), { weekday: "long", day: "numeric", month: "long" })].join(" ")); return busca.split(/\s+/).every(p => t.includes(p)); };
+const achou = e => { const t = simples([e.titulo, e.local, e.descricao, formatar(primeiro(e), { weekday: "long", day: "numeric", month: "long", year: "numeric" })].join(" ")); return busca.split(/\s+/).every(p => t.includes(p)); };
 
 function quando(e) {
   const varios = ultimo(e) > primeiro(e), ate = formatar(ultimo(e), { day: "numeric", month: "long" });
@@ -235,7 +257,8 @@ function porDia(lista, inicio) {
   return [...grupos].sort(([a], [b]) => a < b ? -1 : 1).map(([d, itensDoDia]) => {
     const g = el("div", "dia" + (d === hoje ? " hoje" : "")), c = el("div", "data"), itens = el("div");
     const curto = o => formatar(d, o).replace(".", "");
-    c.append(el("b", "", +d.slice(8)), el("span", "", d === hoje ? "hoje" : curto({ weekday: "short" }) + (busca ? ", " + curto({ month: "short" }) : "")));
+    c.append(el("b", "", +d.slice(8)), el("span", "", d === hoje ? "hoje" : curto({ weekday: "short" })));
+    if (busca) c.append(el("span", "", curto({ month: "short" }) + " " + d.slice(0, 4)));
     itens.append(...itensDoDia.map(cartao)); g.append(c, itens); return g;
   });
 }
@@ -244,7 +267,7 @@ function desenharLista() {
   const hoje = agora().slice(0, 10), caixa = $("eventos");
   $("todos").hidden = !dia;
   $("colunas").classList.toggle("buscando", !!busca);
-  $("filtro").textContent = dia ? formatar(dia, { weekday: "long", day: "numeric", month: "long" }).replace(/^./, l => l.toUpperCase()) : (mes === hoje.slice(0, 7) ? "De hoje até o fim de " : "Eventos de ") + nomeMes(mes);
+  $("filtro").textContent = dia ? formatar(dia, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(/^./, l => l.toUpperCase()) : (mes === hoje.slice(0, 7) ? "De hoje até o fim de " : "Eventos de ") + nomeMes(mes);
   if (busca && eventos) {
     const achados = eventos.filter(e => !acabou(e) && achou(e)), n = achados.length;
     $("filtro").textContent = n ? n + (n > 1 ? " eventos encontrados" : " evento encontrado") : "Nenhum evento encontrado";
@@ -300,6 +323,14 @@ async function ler() {
 desenhar(); ler();
 setInterval(() => { if (!document.hidden) ler(); }, ATUALIZAR_MIN * 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lidoEm > ATUALIZAR_MIN * 60000) ler(); });
+/* Login: por enquanto só o aviso, sem autenticação */
+(() => {
+  const m = document.getElementById("modal-login");
+  document.getElementById("login").onclick = () => m.showModal ? m.showModal() : m.setAttribute("open", "");
+  const fechar = () => m.close ? m.close() : m.removeAttribute("open");
+  document.getElementById("fechar-login").onclick = fechar;
+  m.addEventListener("click", e => { if (e.target === m) { const r = m.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) fechar(); } });
+})();
 </script>
 </body>
 </html>
