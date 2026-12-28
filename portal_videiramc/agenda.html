@@ -79,7 +79,7 @@ html:has(.modal[open]){overflow:hidden;scrollbar-gutter:stable}
 /* Computador: fontes e espaços 25% menores, com o nome da igreja em uma linha */
 @media (min-width:64rem){
   html{font-size:75%}
-  .barra{padding-top:8px;padding-bottom:8px}
+  .barra{padding-top:2px;padding-bottom:2px}
   .nome br{display:none}
 }
 .atalho[aria-current] span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.35em}
@@ -159,6 +159,17 @@ main{padding:2rem var(--lado) 2.5rem}
 @keyframes crescer{0%{transform:scale(0)}14%,86%{transform:scale(1)}93%{transform:scale(1.15)}100%{transform:scale(0)}}
 @keyframes madurar{0%,16%{fill:#a6d388}21%{fill:#e3b7a0}26%{fill:#d583ad}36%,100%{fill:var(--cor)}}
 @media (prefers-reduced-motion:reduce){.galho,.pe,.folha,.uva,.uva circle{animation:none}.uva circle{fill:var(--cor)}}
+/* Rodapé roxo como o menu, sempre no fim da tela mesmo quando a página é curta */
+body{min-height:100vh}
+footer{position:sticky;top:100vh;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem 1.5rem;padding:1.5rem var(--lado,1.5rem) max(1.5rem,env(safe-area-inset-bottom));background:var(--uva);color:var(--sobre-uva)}
+footer :focus-visible{outline-color:var(--folha)}
+.assinatura{display:flex;align-items:center;gap:.75rem;font-weight:600;line-height:1.25}
+.assinatura img{display:block;width:auto;height:2.5rem}
+.redes h2{font-size:max(.875rem,12px);line-height:1.25;font-weight:600;letter-spacing:0}
+.redes div{display:flex;margin:0 -10px -10px}
+.redes a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:inherit}
+.redes svg{width:24px;height:24px;fill:currentColor}
+@media (hover:hover){.redes a:hover{color:var(--folha)}}
 </style>
 </head>
 <body>
@@ -196,6 +207,17 @@ main{padding:2rem var(--lado) 2.5rem}
   </section>
   </div>
 </main>
+<footer>
+  <div class="assinatura"><img id="logo-rodape" alt=""><span>Igreja Videira<br>Mauá Centro</span></div>
+  <div class="redes">
+    <h2>Redes Sociais</h2>
+    <div>
+      <a href="https://www.instagram.com/igrejavideira.mc/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.3-3.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg></a>
+      <a href="https://www.facebook.com/videira.mc" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 0 1 1.6 19.9V15h2.3l.5-3h-2.8v-1.9c0-.9.4-1.6 1.7-1.6h1.2V5.9s-1.1-.2-2.2-.2c-2.3 0-3.8 1.4-3.8 3.8V12H8v3h2.5v6.9A10 10 0 0 1 12 2Z"/></svg></a>
+      <a href="https://www.youtube.com/@videiramauacentro9532" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 4.5h14a3.5 3.5 0 0 1 3.5 3.5v8a3.5 3.5 0 0 1-3.5 3.5H5A3.5 3.5 0 0 1 1.5 16V8A3.5 3.5 0 0 1 5 4.5Zm5 4v7l6-3.5Z"/></svg></a>
+    </div>
+  </div>
+</footer>
 
 <dialog class="modal" id="modal-login" aria-labelledby="t-login">
   <svg class="rosto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg>
@@ -220,6 +242,7 @@ const el = (tag, classe, texto) => { const n = document.createElement(tag); if (
 
 /* Tema */
 const raiz = document.documentElement, sistema = matchMedia("(prefers-color-scheme: dark)");
+$("logo-rodape").src = document.querySelector(".marca img").src;
 const escuro = () => raiz.dataset.tema ? raiz.dataset.tema === "dark" : sistema.matches;
 const rotulo = () => {
   $("tema").setAttribute("aria-checked", escuro());
