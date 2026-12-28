@@ -89,8 +89,6 @@ main{padding:2rem var(--lado) 2.5rem}
 .info{margin-top:.25rem;font-size:.9375rem;font-weight:600}
 .sobre-evento{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--acao);font-size:.9375rem;font-weight:600;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
 .destaque .sobre-evento{color:var(--folha)}
-.cartao .sobre-evento{align-self:flex-start}
-.cartao .sobre-evento:last-child{margin-top:auto}
 /* Modal "Sobre o evento" */
 #modal-evento{width:min(34rem,calc(100% - 2rem));padding:1.25rem;text-align:left}
 #modal-evento h2{margin-top:1rem;font-size:1.5rem;overflow-wrap:anywhere}
@@ -98,21 +96,21 @@ main{padding:2rem var(--lado) 2.5rem}
 #modal-evento .quando{color:var(--acao);font-weight:600}
 #modal-evento .descricao{margin-top:.875rem}
 #modal-evento .info{color:var(--tinta)}
-#modal-evento .inscrever{justify-content:center;width:100%;min-height:50px;margin-top:1.25rem}
-#modal-evento .inscrever:disabled{background:var(--linha);color:var(--suave);cursor:not-allowed}
+#modal-evento .inscrever{justify-content:center;font-size:1rem;width:100%;min-height:50px;margin-top:1.25rem}
+#modal-evento .inscrever:disabled{background:var(--linha);color:var(--suave)}
 #modal-evento .fechar{margin-top:.5rem;background:none;color:var(--acao)}
-.acoes-evento{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1.25rem;margin-top:auto;padding-top:.5rem}
-.inscrever{display:inline-flex;align-items:center;min-height:44px;padding:0 1.125rem;border-radius:8px;background:var(--acao);color:var(--sobre-acao);font-weight:600;text-decoration:none}
-.destaque .inscrever{background:var(--folha);color:#231728}
+/* Última linha: "Sobre o evento" à esquerda e a inscrição no canto direito */
+.rodape{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem .75rem;margin-top:auto;padding-top:.5rem}
+.rodape .inscrever{margin-left:auto}
+.inscrever{display:inline-flex;align-items:center;min-height:44px;padding:0 .875rem;border:0;border-radius:8px;background:var(--acao);color:var(--sobre-acao);font-size:.9375rem;font-weight:600;text-decoration:none}
+.inscrever:disabled{background:var(--linha);color:var(--suave);cursor:not-allowed}
+.destaque .inscrever:not(:disabled){background:var(--folha);color:#231728}
 .salvar{display:inline-flex;align-items:center;min-height:44px;color:var(--acao);font-weight:600;font-size:.9375rem;text-underline-offset:.2em}
 .destaque .salvar{color:var(--folha)}
-.mes{padding-top:1.5rem}
 .secao{margin-top:1.5rem;font-size:1.625rem;line-height:1.2;letter-spacing:-.02em}
 #encerrados{margin-top:2.5rem;padding-top:.5rem;border-top:1px solid var(--linha)}
-.mes h3{font-size:1.25rem;line-height:1.2;letter-spacing:-.015em}
-.mes h3::first-letter{text-transform:uppercase}
 .grade{display:grid;gap:.75rem;margin-top:.875rem}
-.cartao{display:flex;flex-direction:column;padding:1.125rem 1.25rem .5rem;border:1px solid var(--linha);border-radius:12px;background:var(--campo)}
+.cartao{display:flex;flex-direction:column;padding:1.125rem 1.25rem .875rem;border:1px solid var(--linha);border-radius:12px;background:var(--campo)}
 .cartao .quando{color:var(--acao);font-weight:600;font-size:.9375rem}
 .cartao h4{margin-top:.125rem;font-size:1.1875rem;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
 .cartao p{overflow-wrap:anywhere}
@@ -125,7 +123,8 @@ main{padding:2rem var(--lado) 2.5rem}
 .vazio{display:grid;justify-items:center;gap:1rem;margin-top:1.25rem;padding:3.5rem 1.5rem;border:1px solid var(--linha);border-radius:12px;background:var(--campo);text-align:center;font-size:1.1875rem;font-weight:600}
 .vazio svg{width:64px;height:64px;fill:none;stroke:var(--alerta);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:40rem){.grade{grid-template-columns:1fr 1fr}.destaque{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;gap:2.25rem;padding:2rem}}
-@media (min-width:72rem){.grade{grid-template-columns:repeat(3,1fr);gap:1rem}main{padding-top:2.5rem}}
+@media (min-width:60rem){.grade{grid-template-columns:repeat(3,1fr);gap:1rem}}
+@media (min-width:72rem){main{padding-top:2.5rem}}
 </style>
 </head>
 <body>
@@ -186,9 +185,7 @@ const agora = () => new Date().toLocaleString("sv-SE", { timeZone: "America/Sao_
 const data = d => new Date(d.slice(0, 10) + "T12:00:00Z");
 const formatar = (d, o) => data(d).toLocaleDateString("pt-BR", { timeZone: "UTC", ...o });
 const somar = (d, n) => { const x = data(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
-const somarMes = (m, n) => { const x = new Date(m + "-01T12:00:00Z"); x.setUTCMonth(x.getUTCMonth() + n); return x.toISOString().slice(0, 7); };
 const hora = d => { const [h, m] = d.slice(11).split(":"); return +h + "h" + (m === "00" ? "" : m); };
-const nomeMes = m => formatar(m + "-01", { month: "long" }) + " de " + m.slice(0, 4);
 const primeiro = e => e.inicio.slice(0, 10);
 // Quem termina de madrugada conta só no dia em que começou.
 const ultimo = e => { const f = (e.fim || e.inicio).slice(0, 10); return f > primeiro(e) && e.fim.slice(11) <= "06:00" ? somar(f, -1) : f; };
@@ -204,18 +201,20 @@ function quando(e) {
   const a = primeiro(e), b = ultimo(e), dm = { day: "numeric", month: "long" };
   if (acabou(e)) return (b > a ? (a.slice(0, 7) === b.slice(0, 7) ? +a.slice(8) : formatar(a, dm)) + " a " : "") + formatar(b, { ...dm, year: "numeric" });
   if (b > a) return (a.slice(0, 7) === b.slice(0, 7) ? +a.slice(8) : formatar(a, dm)) + " a " + formatar(b, dm) + ", a partir das " + hora(e.inicio);
+  if (a.slice(0, 4) !== agora().slice(0, 4)) dm.year = "numeric";
   return formatar(a, { weekday: "long", ...dm }).replace(/^./, l => l.toUpperCase()) + ", " + hora(e.inicio);
 }
 
-function acoes(e) {
-  const n = el("div", "acoes-evento"), so = t => t.replace(/[-:]/g, "") + "00";
-  if (e.link && !e.situacao) { const a = el("a", "inscrever", "Fazer inscrição"); a.href = e.link; a.setAttribute("aria-label", "Fazer inscrição em " + e.titulo); n.append(a); }
-  if (e.inicio) {
-    const a = el("a", "salvar", "Salvar na minha agenda");
-    a.href = "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action: "TEMPLATE", text: e.titulo, dates: so(e.inicio) + "/" + so(e.fim || e.inicio), ctz: "America/Sao_Paulo", location: e.local, details: e.link });
-    a.setAttribute("aria-label", "Salvar " + e.titulo + " na minha agenda"); n.append(a);
-  }
-  for (const a of n.children) { a.target = "_blank"; a.rel = "noopener"; }
+function salvar(e) {
+  const so = t => t.replace(/[-:]/g, "") + "00", a = el("a", "salvar", "Salvar na minha agenda");
+  a.href = "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action: "TEMPLATE", text: e.titulo, dates: so(e.inicio) + "/" + so(e.fim || e.inicio), ctz: "America/Sao_Paulo", location: e.local, details: e.link });
+  a.target = "_blank"; a.rel = "noopener"; a.setAttribute("aria-label", "Salvar " + e.titulo + " na minha agenda");
+  return a;
+}
+
+function inscricao(e) {
+  const aberta = e.link && !e.situacao && !acabou(e), n = el(aberta ? "a" : "button", "inscrever", aberta ? "Link de inscrição" : "Link Indisponível");
+  if (aberta) { n.href = e.link; n.target = "_blank"; n.rel = "noopener"; } else { n.type = "button"; n.disabled = true; }
   return n;
 }
 
@@ -250,23 +249,21 @@ function detalhes(e) {
 }
 
 function abrirEvento(e) {
-  const m = $("modal-evento"), t = el("h2", "", e.titulo), aberto = e.link && !e.situacao && !acabou(e);
-  const link = el(aberto ? "a" : "button", "inscrever", aberto ? "Link de inscrição" : "Link Indisponível"), f = el("button", "fechar", "Fechar");
-  if (aberto) { link.href = e.link; link.target = "_blank"; link.rel = "noopener"; } else link.disabled = true;
-  t.id = "t-evento"; f.type = link.type = "button"; f.onclick = () => m.close ? m.close() : m.removeAttribute("open");
-  m.replaceChildren(capa(e), t, el("p", "quando", quando(e)), ...detalhes(e), ...(e.descricao ? [descricao(e.descricao)] : []), link, f);
+  const m = $("modal-evento"), t = el("h2", "", e.titulo), f = el("button", "fechar", "Fechar");
+  t.id = "t-evento"; f.type = "button"; f.onclick = () => m.close ? m.close() : m.removeAttribute("open");
+  m.replaceChildren(capa(e), t, el("p", "quando", quando(e)), ...detalhes(e), ...(e.descricao ? [descricao(e.descricao)] : []), inscricao(e), f);
   m.showModal ? m.showModal() : m.setAttribute("open", ""); m.scrollTop = 0;
 }
 
-function sobre(e) {
-  const b = el("button", "sobre-evento", "Sobre o evento");
+function rodape(e) {
+  const n = el("div", "rodape"), b = el("button", "sobre-evento", "Sobre o evento");
   b.type = "button"; b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-label", "Sobre o evento " + e.titulo); b.onclick = () => abrirEvento(e);
-  return b;
+  n.append(b, inscricao(e)); return n;
 }
 
 function cartao(e) {
   const n = el("article", "cartao");
-  n.append(capa(e), el("p", "quando", quando(e)), el("h4", "", e.titulo), ...detalhes(e), sobre(e), ...(acabou(e) ? [] : [acoes(e)]));
+  n.append(capa(e), el("p", "quando", quando(e)), el("h4", "", e.titulo), ...detalhes(e), ...(e.inicio && !acabou(e) ? [salvar(e)] : []), rodape(e));
   return n;
 }
 
@@ -276,12 +273,12 @@ function desenharDestaque(e) {
   const texto = el("div"), f = el("p", "falta"), dias = e.inicio ? Math.round((data(primeiro(e)) - data(agora())) / 864e5) : null;
   if (dias > 1) f.append("Faltam", el("b", "", dias), "dias");
   else if (e.inicio) f.textContent = dias === 1 ? "É amanhã" : dias === 0 ? "É hoje" : "Acontecendo agora";
-  texto.append(el("p", "", e.tipo || "Próximo evento"), el("h3", "", e.titulo), el("p", "quando", quando(e)), ...(f.childNodes.length ? [f] : []), ...detalhes(e), sobre(e), acoes(e));
+  texto.append(el("p", "", e.tipo || "Próximo evento"), el("h3", "", e.titulo), el("p", "quando", quando(e)), ...(f.childNodes.length ? [f] : []), ...detalhes(e), ...(e.inicio ? [salvar(e)] : []), rodape(e));
   caixa.replaceChildren(capa(e), texto);
 }
 
 function desenhar() {
-  const caixa = $("eventos"), todos = eventos || [], lista = todos.filter(e => !acabou(e)), meses = new Map();
+  const caixa = $("eventos"), todos = eventos || [], lista = todos.filter(e => !acabou(e));
   // O servidor manda do mais antigo para o mais novo; nos encerrados, o mais recente vem primeiro.
   const passados = todos.filter(acabou).reverse(), nada = !todos.length && (!!eventos || falhou);
   $("proximos").hidden = nada; $("encerrados").hidden = !passados.length;
@@ -291,11 +288,8 @@ function desenhar() {
   if (!eventos && !falhou) { caixa.replaceChildren(el("p", "aviso", "Carregando…")); return; }
   if (!lista.length) { caixa.replaceChildren(el("p", "aviso", "Nenhum próximo evento no momento.")); return; }
   // O destaque já mostra o primeiro.
-  for (const e of lista.slice(1)) { const m = e.inicio.slice(0, 7); meses.set(m, [...(meses.get(m) || []), e]); }
-  caixa.replaceChildren(...[...meses].map(([m, itens]) => {
-    const s = el("section", "mes"), g = el("div", "grade");
-    g.append(...itens.map(cartao)); s.append(el("h3", "", m ? nomeMes(m) : "Data a definir"), g); return s;
-  }));
+  const grade = el("div", "grade"); grade.append(...lista.slice(1).map(cartao));
+  caixa.replaceChildren(...(lista.length > 1 ? [grade] : []));
 }
 
 let anterior = "";
