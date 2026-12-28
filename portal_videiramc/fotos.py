@@ -1,4 +1,4 @@
-"""Busca as últimas publicações do Instagram da igreja e as guarda prontas para a página.
+"""Busca as últimas fotos do Instagram da igreja e as guarda prontas para a página.
 
 Lê a página pública de incorporação do perfil (a mesma do botão "Incorporar" do Instagram), sem token e
 sem login. Não é uma API: se o Instagram recusar ou mudar o formato, ficam as últimas fotos lidas ou,
@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 from PIL import Image
 
 PERFIL = "igrejavideira.mc"
-QUANTAS = 6                    # é também o máximo que essa página do Instagram traz
+QUANTAS = 4                    # a página do Instagram traz só as 6 últimas publicações, contando os vídeos
 INTERVALO = 6 * 3600           # segundos entre consultas; poucas, para o Instagram não bloquear
 ESPERA_ERRO = 3600
 LADO_MAX = 1000                # reduz as fotos para não pesar no Wi-Fi
@@ -31,13 +31,24 @@ def _abrir(endereco, limite):
 
 
 def interpretar(html):
-    """Publicações da página, da mais nova para a mais antiga. Vídeo entra pela capa; álbum, pela primeira foto."""
+    """Fotos da página, da mais nova para a mais antiga. Vídeo fica de fora, até dentro de álbum.
+
+    Primeiro entra uma foto de cada publicação; se faltar, completa com as outras fotos dos álbuns.
+    """
     achado = re.search(r'"contextJSON":("(?:[^"\\]|\\.)*")', html)
     if not achado:
         raise ValueError("a resposta veio sem as publicações")
     posts = [m["shortcode_media"] for m in json.loads(json.loads(achado[1]))["context"]["graphql_media"]]
     posts.sort(key=lambda p: p["taken_at_timestamp"], reverse=True)
-    return [{"id": str(int(p["id"])), "codigo": p["shortcode"], "endereco": p["display_url"]} for p in posts[:QUANTAS]]
+    fotos = []
+    for ordem, post in enumerate(posts):
+        album = (post.get("edge_sidecar_to_children") or {}).get("edges")
+        itens = [filho["node"] for filho in album] if album else [post]
+        imagens = [i for i in itens if i["__typename"] == "GraphImage"]
+        fotos += [(vez, ordem, {"id": str(int(i["id"])), "codigo": post["shortcode"], "endereco": i["display_url"]})
+                  for vez, i in enumerate(imagens)]
+    fotos.sort(key=lambda f: f[:2])
+    return [f[2] for f in fotos[:QUANTAS]]
 
 
 def _baixar(endereco):
@@ -56,7 +67,7 @@ def atualizar():
     global _lista, _imagens
     posts = interpretar(_abrir(f"https://www.instagram.com/{PERFIL}/embed/", 5_000_000).decode("utf-8", "replace"))
     if not posts:
-        raise ValueError("nenhuma publicação na resposta")
+        raise ValueError("nenhuma foto nas últimas publicações")
     _imagens = {p["id"]: _imagens.get(p["id"]) or _baixar(p["endereco"]) for p in posts}
     _lista = [{"foto": f"api/fotos/{p['id']}.jpg", "link": f"https://www.instagram.com/p/{p['codigo']}/"} for p in posts]
 
