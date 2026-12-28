@@ -87,9 +87,20 @@ main{padding:2rem var(--lado) 2.5rem}
 .cartao .capa{margin:-1.125rem -1.25rem 1rem;border-radius:11px 11px 0 0}
 #encerrados .capa{filter:grayscale(1)}
 .info{margin-top:.25rem;font-size:.9375rem;font-weight:600}
-.cartao summary,.destaque summary{display:inline-flex;align-items:center;min-height:44px;color:var(--acao);font-size:.9375rem;font-weight:600;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;list-style:none}
-.destaque summary,.destaque .descricao a{color:var(--folha)}
-summary::-webkit-details-marker{display:none}
+.sobre-evento{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--acao);font-size:.9375rem;font-weight:600;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.destaque .sobre-evento{color:var(--folha)}
+.cartao .sobre-evento{align-self:flex-start}
+.cartao .sobre-evento:last-child{margin-top:auto}
+/* Modal "Sobre o evento" */
+#modal-evento{width:min(34rem,calc(100% - 2rem));padding:1.25rem;text-align:left}
+#modal-evento h2{margin-top:1rem;font-size:1.5rem;overflow-wrap:anywhere}
+#modal-evento p{margin-top:.25rem;overflow-wrap:anywhere}
+#modal-evento .quando{color:var(--acao);font-weight:600}
+#modal-evento .descricao{margin-top:.875rem}
+#modal-evento .info{color:var(--tinta)}
+#modal-evento .inscrever{justify-content:center;width:100%;min-height:50px;margin-top:1.25rem}
+#modal-evento .inscrever:disabled{background:var(--linha);color:var(--suave);cursor:not-allowed}
+#modal-evento .fechar{margin-top:.5rem;background:none;color:var(--acao)}
 .acoes-evento{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1.25rem;margin-top:auto;padding-top:.5rem}
 .inscrever{display:inline-flex;align-items:center;min-height:44px;padding:0 1.125rem;border-radius:8px;background:var(--acao);color:var(--sobre-acao);font-weight:600;text-decoration:none}
 .destaque .inscrever{background:var(--folha);color:#231728}
@@ -107,7 +118,6 @@ summary::-webkit-details-marker{display:none}
 .cartao p{overflow-wrap:anywhere}
 .lugar,.descricao{color:var(--suave);font-size:.9375rem}
 .lugar{margin-top:.25rem}
-.lugar:last-child{margin-bottom:.625rem}
 .lugar a{color:inherit;text-underline-offset:.2em}
 .descricao{white-space:pre-line}
 .descricao a{color:var(--acao)}
@@ -154,6 +164,8 @@ summary::-webkit-details-marker{display:none}
   <p>Ainda estamos preparando esta área. Em breve você poderá entrar por aqui.</p>
   <button type="button" id="fechar-login">Entendi</button>
 </dialog>
+
+<dialog class="modal" id="modal-evento" aria-labelledby="t-evento"></dialog>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -226,21 +238,35 @@ function capa(e) {
   img.alt = ""; img.src = e.capa || document.querySelector(".marca img").src; n.append(img); return n;
 }
 
-// Do local para baixo, igual no destaque e nos cartões.
+// Local, valores e prazo, iguais no destaque, nos cartões e no modal.
 function detalhes(e) {
   const n = [];
   if (e.local) n.push(lugar(e));
-  if (!acabou(e)) for (const v of e.valores) n.push(el("p", "info", v));
-  if (acabou(e)) { /* sem valores nem inscrição */ }
-  else if (e.situacao) n.push(el("p", "info", e.situacao));
+  if (acabou(e)) return n;
+  for (const v of e.valores) n.push(el("p", "info", v));
+  if (e.situacao) n.push(el("p", "info", e.situacao));
   else if (e.prazo) n.push(el("p", "info", "Inscrições até " + formatar(e.prazo, { day: "numeric", month: "long" }) + ", " + hora(e.prazo)));
-  if (e.descricao) { const d = el("details"); d.append(el("summary", "", "Sobre o evento"), descricao(e.descricao)); n.push(d); }
-  return acabou(e) ? n : [...n, acoes(e)];
+  return n;
+}
+
+function abrirEvento(e) {
+  const m = $("modal-evento"), t = el("h2", "", e.titulo), aberto = e.link && !e.situacao && !acabou(e);
+  const link = el(aberto ? "a" : "button", "inscrever", aberto ? "Link de inscrição" : "Link Indisponível"), f = el("button", "fechar", "Fechar");
+  if (aberto) { link.href = e.link; link.target = "_blank"; link.rel = "noopener"; } else link.disabled = true;
+  t.id = "t-evento"; f.type = link.type = "button"; f.onclick = () => m.close ? m.close() : m.removeAttribute("open");
+  m.replaceChildren(capa(e), t, el("p", "quando", quando(e)), ...detalhes(e), ...(e.descricao ? [descricao(e.descricao)] : []), link, f);
+  m.showModal ? m.showModal() : m.setAttribute("open", ""); m.scrollTop = 0;
+}
+
+function sobre(e) {
+  const b = el("button", "sobre-evento", "Sobre o evento");
+  b.type = "button"; b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-label", "Sobre o evento " + e.titulo); b.onclick = () => abrirEvento(e);
+  return b;
 }
 
 function cartao(e) {
   const n = el("article", "cartao");
-  n.append(capa(e), el("p", "quando", quando(e)), el("h4", "", e.titulo), ...detalhes(e));
+  n.append(capa(e), el("p", "quando", quando(e)), el("h4", "", e.titulo), ...detalhes(e), sobre(e), ...(acabou(e) ? [] : [acoes(e)]));
   return n;
 }
 
@@ -250,7 +276,7 @@ function desenharDestaque(e) {
   const texto = el("div"), f = el("p", "falta"), dias = e.inicio ? Math.round((data(primeiro(e)) - data(agora())) / 864e5) : null;
   if (dias > 1) f.append("Faltam", el("b", "", dias), "dias");
   else if (e.inicio) f.textContent = dias === 1 ? "É amanhã" : dias === 0 ? "É hoje" : "Acontecendo agora";
-  texto.append(el("p", "", e.tipo || "Próximo evento"), el("h3", "", e.titulo), el("p", "quando", quando(e)), ...(f.childNodes.length ? [f] : []), ...detalhes(e));
+  texto.append(el("p", "", e.tipo || "Próximo evento"), el("h3", "", e.titulo), el("p", "quando", quando(e)), ...(f.childNodes.length ? [f] : []), ...detalhes(e), sobre(e), acoes(e));
   caixa.replaceChildren(capa(e), texto);
 }
 
@@ -289,13 +315,17 @@ async function ler() {
 desenhar(); ler();
 setInterval(() => { if (!document.hidden) ler(); }, ATUALIZAR_MIN * 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lidoEm > ATUALIZAR_MIN * 60000) ler(); });
+// Tocar fora fecha qualquer um dos modais.
+for (const m of document.querySelectorAll(".modal")) m.addEventListener("click", e => {
+  const r = m.getBoundingClientRect();
+  if (e.target === m && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) m.close ? m.close() : m.removeAttribute("open");
+});
 /* Login: por enquanto só o aviso, sem autenticação */
 (() => {
   const m = document.getElementById("modal-login");
   document.getElementById("login").onclick = () => m.showModal ? m.showModal() : m.setAttribute("open", "");
   const fechar = () => m.close ? m.close() : m.removeAttribute("open");
   document.getElementById("fechar-login").onclick = fechar;
-  m.addEventListener("click", e => { if (e.target === m) { const r = m.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) fechar(); } });
 })();
 </script>
 </body>
