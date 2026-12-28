@@ -131,7 +131,7 @@ def _aniversario(valor):
 
 
 def interpretar_pastores(resposta):
-    """Só nome, foto e dia do aniversário de quem é Pastor ou Obreiro, em ordem alfabética."""
+    """Só nome, função, foto e dia do aniversário de quem é Pastor ou Obreiro, em ordem alfabética."""
     retratos, pastores = {}, []
     for p in resposta["pessoas"]:
         if _texto(p.get("funcao")).lower() not in ("pastor", "pastora", "obreiro", "obreira") or not _texto(p.get("nome")):
@@ -139,6 +139,7 @@ def interpretar_pastores(resposta):
         nomes = _texto(p["nome"]).split()
         pastores.append({
             "nome": " ".join(dict.fromkeys((nomes[0], nomes[-1]))),  # só o primeiro e o último
+            "funcao": _texto(p["funcao"]).capitalize(),  # vira o selo do card
             "aniversario": _aniversario(p.get("aniversario")),
             "foto": _imagem("pastores", p["id_grex"], p.get("foto_base64"), _retratos, retratos),
         })

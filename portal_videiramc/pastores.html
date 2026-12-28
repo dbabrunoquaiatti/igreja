@@ -59,7 +59,7 @@ a.marca-link{color:inherit;text-decoration:none}
 .atalho svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
 button.atalho{padding:0;border:0;background:none;cursor:pointer}
 /* Login: janela sobre a página, com o resto ofuscado */
-.modal{width:min(24rem,calc(100% - 3rem));margin:auto;padding:2rem 1.5rem 1.5rem;border:0;border-radius:16px;background:var(--fundo);color:var(--tinta);text-align:center}
+.modal{width:min(24rem,calc(100% - 3rem));margin:auto;padding:2rem 1.5rem 1.5rem;border:0;border-radius:16px;background:var(--campo);color:var(--tinta);text-align:center}
 .modal::backdrop{background:rgba(14,17,38,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .modal .rosto{width:48px;height:48px;fill:none;stroke:var(--acao);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .modal h2{margin-top:.5rem;font-size:1.75rem;line-height:1.2;letter-spacing:-.02em}
@@ -107,6 +107,10 @@ main{padding:2rem var(--lado) 2.5rem}
 .retrato img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%}
 .retrato svg{width:35%;fill:none;stroke:#3FB8AC;stroke-width:1.25;stroke-linecap:round}
 .dados{padding:.75rem .875rem .875rem}
+/* Selo da função, sobre o canto da foto */
+.dados{position:relative}
+.selo{position:absolute;left:.625rem;bottom:100%;margin-bottom:.625rem;padding:.1875rem .625rem;border-radius:999px;background:#3FB8AC;color:#191D3B;font-size:max(.75rem,11px);line-height:1.4;font-weight:700}
+.selo.lider{background:#5C2D86;color:#fff}
 .aniversario{display:flex;align-items:center;gap:.375rem;margin-top:.25rem;color:var(--suave);font-size:max(.875rem,12px);line-height:1.3}
 .aniversario svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--acao);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pastor h2{font-size:1.0625rem;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere}
@@ -202,7 +206,7 @@ const rotulo = () => {
 $("tema").onclick = () => { raiz.dataset.tema = escuro() ? "light" : "dark"; try { localStorage.setItem("tema", raiz.dataset.tema); } catch (e) {} rotulo(); };
 sistema.addEventListener?.("change", rotulo); rotulo();
 
-/* Pastores: o servidor lê do Grex e manda só nome, foto e dia do aniversário */
+/* Pastores: o servidor lê do Grex e manda só nome, função, foto e dia do aniversário */
 (async () => {
   let lista = [];
   try {
@@ -215,6 +219,7 @@ sistema.addEventListener?.("change", rotulo); rotulo();
     if (p.foto) { const img = new Image(); img.onerror = semFoto; img.alt = ""; img.loading = "lazy"; img.src = p.foto; foto.append(img); }
     else semFoto();
     const dados = el("div", "dados"); dados.append(el("h2", "", p.nome));
+    if (p.funcao) dados.append(el("span", "selo" + (p.funcao.startsWith("Pastor") ? " lider" : ""), p.funcao));
     if (p.aniversario) {
       const dia = el("p", "aniversario"); dia.append($("bolo").content.cloneNode(true), el("span", "so-leitor", "Aniversário: "), p.aniversario); dados.append(dia);
     }
