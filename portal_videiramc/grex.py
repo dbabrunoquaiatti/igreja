@@ -131,7 +131,7 @@ def _aniversario(valor):
 
 
 def interpretar_pastores(resposta):
-    """Só nome, foto e dia do aniversário dos pastores e obreiros, juntos em ordem alfabética."""
+    """Só nome, foto e dia do aniversário de quem é Pastor ou Obreiro, em ordem alfabética."""
     retratos, pastores = {}, []
     for p in resposta["pessoas"]:
         if _texto(p.get("funcao")).lower() not in ("pastor", "pastora", "obreiro", "obreira") or not _texto(p.get("nome")):
@@ -175,7 +175,7 @@ def ler_eventos():
 
 
 def ler_pastores():
-    """Pastores para a página. Numa falha, vale a última leitura."""
+    """Pastores e obreiros para a página. Numa falha, vale a última leitura."""
     global _pastores, _retratos, _proxima_pastores
     if not TOKEN:
         return []
