@@ -4,6 +4,7 @@ import os
 import re
 import threading
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
@@ -14,12 +15,19 @@ import recurring_ical_events
 
 AGENDA_ID = os.environ.get("AGENDA_ID", "gpb78uq4ffd9cq9c816pdne7mo@group.calendar.google.com")
 FEED = f"https://calendar.google.com/calendar/ical/{urllib.parse.quote(AGENDA_ID, safe='')}/public/basic.ics"
-# Palavras separadas por vírgula: eventos com uma delas no título não aparecem no portal. Ex.: "niver,reunião"
-OCULTAR = [p.strip().casefold() for p in os.environ.get("AGENDA_OCULTAR", "").split(",") if p.strip()]
 FUSO = ZoneInfo("America/Sao_Paulo")
 VALIDADE = 300      # segundos entre consultas ao Google, somando todos os visitantes
 ESPERA_ERRO = 30    # segundos até tentar de novo depois de uma falha
 MESES_A_FRENTE = 12
+
+
+def _simples(texto):
+    """Sem acento e em minúsculas, para comparar palavras."""
+    return "".join(c for c in unicodedata.normalize("NFD", texto) if not unicodedata.combining(c)).casefold()
+
+
+# Eventos com uma destas palavras no título não aparecem no portal. AGENDA_OCULTAR soma outras, separadas por vírgula.
+OCULTAR = [_simples(p.strip()) for p in ["Presbitério", *os.environ.get("AGENDA_OCULTAR", "").split(",")] if p.strip()]
 
 _trava = threading.Lock()
 _eventos, _proxima = None, 0.0
@@ -65,7 +73,7 @@ def interpretar(ics, hoje):
     ate = de + timedelta(days=31 * MESES_A_FRENTE)
     achados = recurring_ical_events.of(icalendar.Calendar.from_ical(ics), skip_bad_series=True).between(de, ate)
     eventos = [_evento(e) for e in achados if str(e.get("STATUS", "")).upper() != "CANCELLED"]
-    eventos = [e for e in eventos if not any(p in e["titulo"].casefold() for p in OCULTAR)]
+    eventos = [e for e in eventos if not any(p in _simples(e["titulo"]) for p in OCULTAR)]
     return sorted(eventos, key=lambda e: (e["inicio"], e["titulo"]))
 
 
