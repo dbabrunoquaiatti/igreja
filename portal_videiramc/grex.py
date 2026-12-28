@@ -26,6 +26,9 @@ CAPA_MAX = 1000     # reduz as capas para não pesar no Wi-Fi
 
 _trava = threading.Lock()
 _eventos, _capas, _proxima = [], {}, 0.0
+situacao = "ainda não consultado" if TOKEN else "falta a variável GREX_TOKEN no servidor"
+if not TOKEN:
+    print(f"Grex: {situacao}", flush=True)
 
 
 def _data(valor):
@@ -115,7 +118,7 @@ def interpretar(resposta, agora):
 
 def ler_eventos():
     """Eventos públicos. Numa falha, vale a última leitura."""
-    global _eventos, _capas, _proxima
+    global _eventos, _capas, _proxima, situacao
     if not TOKEN:
         return []
     with _trava:
@@ -124,10 +127,12 @@ def ler_eventos():
                 pedido = urllib.request.Request(ENDERECO, headers={"x-token": TOKEN, "User-Agent": "portal-videiramc"})
                 with urllib.request.urlopen(pedido, timeout=15) as r:
                     _eventos, _capas = interpretar(json.load(r), datetime.now(FUSO))
+                situacao = "ok"
                 _proxima = time.monotonic() + VALIDADE
             except Exception as erro:
                 motivo = f"HTTP {erro.code}" if isinstance(erro, urllib.error.HTTPError) else type(erro).__name__
-                print(f"Grex: não deu para ler os eventos ({motivo})", flush=True)
+                situacao = f"não deu para ler os eventos ({motivo})"
+                print(f"Grex: {situacao}", flush=True)
                 _proxima = time.monotonic() + ESPERA_ERRO
         return _eventos
 

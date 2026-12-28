@@ -76,7 +76,7 @@ class Portal(SimpleHTTPRequestHandler):
         if capa:
             return self.responder_foto(grex.capa(capa.group(1)))
         if rota == "/api/eventos":
-            return self.responder({"eventos": grex.ler_eventos()})
+            return self.responder({"eventos": grex.ler_eventos(), "situacao": grex.situacao})
         return super().do_GET()
 
     def responder_foto(self, corpo):
