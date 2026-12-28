@@ -2962,12 +2962,9 @@ const COPIAS = ["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUE
     faixa.scrollLeft = 0; $("progresso").replaceChildren(); contar();
   }
   estado();
-  mostrar(COPIAS.map(foto => ({ foto })));
-  fetch("api/fotos", { cache: "no-store" }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(({ fotos }) => {
-    if (!fotos.length) return;
-    // Só troca depois que a primeira baixar, para nunca aparecer um quadro vazio.
-    const i = new Image(); i.onload = () => mostrar(fotos); i.src = fotos[0].foto;
-  }).catch(() => {});
+  const reserva = () => mostrar(COPIAS.map(foto => ({ foto })));
+  fetch("api/fotos", { cache: "no-store" }).then(r => { if (!r.ok) throw 0; return r.json(); })
+    .then(({ fotos }) => fotos.length ? mostrar(fotos) : reserva()).catch(reserva);
 })();
 $("avaliar").href = CONFIG.avaliacaoLink;
 /* Login: por enquanto só o aviso, sem autenticação */
