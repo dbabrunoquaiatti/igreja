@@ -13,6 +13,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import fotos
+import grex
 from agenda import ler_agenda
 
 # 127.0.0.1 atende só este computador. O Dockerfile troca para 0.0.0.0:8080.
@@ -50,11 +51,6 @@ def ler_ssid():
         return None
 
 
-def ler_eventos_grex():
-    """Eventos do Grex, no mesmo formato de agenda.py. A leitura do Grex ainda não foi ligada."""
-    return []
-
-
 class Portal(SimpleHTTPRequestHandler):
     timeout = 30  # solta conexões paradas
 
@@ -76,8 +72,11 @@ class Portal(SimpleHTTPRequestHandler):
         foto = re.fullmatch(r"/api/fotos/(\d+)\.jpg", rota)
         if foto:
             return self.responder_foto(fotos.imagem(foto.group(1)))
+        capa = re.fullmatch(r"/api/eventos/(\d+-[0-9a-f]{10})\.jpg", rota)
+        if capa:
+            return self.responder_foto(grex.capa(capa.group(1)))
         if rota == "/api/eventos":
-            return self.responder({"eventos": ler_eventos_grex()})
+            return self.responder({"eventos": grex.ler_eventos()})
         return super().do_GET()
 
     def responder_foto(self, corpo):

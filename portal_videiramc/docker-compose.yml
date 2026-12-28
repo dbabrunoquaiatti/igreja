@@ -11,6 +11,8 @@ services:
       AGENDA_OCULTAR: "${AGENDA_OCULTAR:-}"
       # Token da API do Instagram, para as fotos do slide. Vazio, usa as fotos embutidas.
       INSTAGRAM_TOKEN: "${INSTAGRAM_TOKEN:-}"
+      # Token do integrador do Grex, para a página de Eventos. Vazio, a página avisa que não há eventos.
+      GREX_TOKEN: "${GREX_TOKEN:-}"
     volumes:
       - dados:/app/dados
     restart: unless-stopped

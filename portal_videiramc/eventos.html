@@ -77,10 +77,21 @@ main{padding:2rem var(--lado) 2.5rem}
 .destaque :focus-visible{outline-color:var(--folha)}
 .destaque h2{font-size:clamp(1.625rem,7vw,2.5rem);line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:balance}
 .destaque p{color:var(--sobre-uva-suave)}
-.falta{align-self:center}
-.destaque .falta{color:var(--folha);font-size:1.0625rem;font-weight:600;line-height:1.2}
-.falta b{display:inline-block;margin:0 .35rem;font-size:2.25rem;line-height:1;letter-spacing:-.03em}
+.destaque .falta{margin-top:.5rem;color:var(--folha);font-size:1.0625rem;font-weight:600}
+.falta b{margin:0 .35rem;font-size:2.25rem;line-height:1;letter-spacing:-.03em}
 .destaque .quando{margin-top:.625rem;color:#fff;font-weight:600}
+/* A capa aparece inteira, sem corte; sem capa, entra a logo */
+.capa{display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#3a1747}
+.capa img{display:block;width:100%;height:100%;object-fit:contain}
+.capa.padrao img{width:auto;height:45%}
+.cartao .capa{margin:-1.125rem -1.25rem 1rem;border-radius:11px 11px 0 0}
+.info{margin-top:.25rem;font-size:.9375rem;font-weight:600}
+.cartao summary,.destaque summary{display:inline-flex;align-items:center;min-height:44px;color:var(--acao);font-size:.9375rem;font-weight:600;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;list-style:none}
+.destaque summary,.destaque .descricao a{color:var(--folha)}
+summary::-webkit-details-marker{display:none}
+.acoes-evento{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1.25rem;margin-top:auto;padding-top:.5rem}
+.inscrever{display:inline-flex;align-items:center;min-height:44px;padding:0 1.125rem;border-radius:8px;background:var(--acao);color:var(--sobre-acao);font-weight:600;text-decoration:none}
+.destaque .inscrever{background:var(--folha);color:#231728}
 .salvar{display:inline-flex;align-items:center;min-height:44px;color:var(--acao);font-weight:600;font-size:.9375rem;text-underline-offset:.2em}
 .destaque .salvar{color:var(--folha)}
 .mes{padding-top:1.5rem}
@@ -96,11 +107,10 @@ main{padding:2rem var(--lado) 2.5rem}
 .lugar a{color:inherit;text-underline-offset:.2em}
 .descricao{white-space:pre-line}
 .descricao a{color:var(--acao)}
-.cartao .salvar{align-self:flex-start;margin-top:auto}
 .aviso{padding:1.25rem 0;color:var(--suave)}
 .vazio{display:grid;justify-items:center;gap:1rem;margin-top:1.25rem;padding:3.5rem 1.5rem;border:1px solid var(--linha);border-radius:12px;background:var(--campo);text-align:center;font-size:1.1875rem;font-weight:600}
 .vazio svg{width:64px;height:64px;fill:none;stroke:var(--alerta);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-@media (min-width:40rem){.grade{grid-template-columns:1fr 1fr}.destaque{grid-template-columns:1fr auto;gap:2.5rem;padding:2rem 2.25rem}.falta{text-align:center}.falta b{display:block;margin:0;font-size:4.5rem}}
+@media (min-width:40rem){.grade{grid-template-columns:1fr 1fr}.destaque{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;gap:2.25rem;padding:2rem}}
 @media (min-width:72rem){.grade{grid-template-columns:repeat(3,1fr);gap:1rem}main{padding-top:2.5rem}}
 </style>
 </head>
@@ -157,8 +167,8 @@ const hora = d => { const [h, m] = d.slice(11).split(":"); return +h + "h" + (m 
 const nomeMes = m => formatar(m + "-01", { month: "long" }) + " de " + m.slice(0, 4);
 const primeiro = e => e.inicio.slice(0, 10);
 // Quem termina de madrugada conta só no dia em que começou.
-const ultimo = e => { const f = e.fim.slice(0, 10); return !e.diaInteiro && f > primeiro(e) && e.fim.slice(11) <= "06:00" ? somar(f, -1) : f; };
-const acabou = e => e.diaInteiro ? e.fim < agora().slice(0, 10) : e.fim < agora();
+const ultimo = e => { const f = (e.fim || e.inicio).slice(0, 10); return f > primeiro(e) && e.fim.slice(11) <= "06:00" ? somar(f, -1) : f; };
+const acabou = e => e.fim && e.fim < agora();
 
 /* Eventos do Grex, lidos pelo servidor em api/eventos. Não usa a agenda do Google. */
 const ATUALIZAR_MIN = 5;
@@ -166,17 +176,22 @@ const ATUALIZAR_MIN = 5;
 let eventos = null, falhou = false, lidoEm = 0, lendo = false;
 
 function quando(e) {
+  if (!e.inicio) return "Data a definir";
   const a = primeiro(e), b = ultimo(e), dm = { day: "numeric", month: "long" };
-  if (b > a) return (a.slice(0, 7) === b.slice(0, 7) ? +a.slice(8) : formatar(a, dm)) + " a " + formatar(b, dm) + (e.diaInteiro ? "" : ", a partir das " + hora(e.inicio));
-  return formatar(a, { weekday: "long", ...dm }).replace(/^./, l => l.toUpperCase()) + (e.diaInteiro ? "" : ", " + hora(e.inicio));
+  if (b > a) return (a.slice(0, 7) === b.slice(0, 7) ? +a.slice(8) : formatar(a, dm)) + " a " + formatar(b, dm) + ", a partir das " + hora(e.inicio);
+  return formatar(a, { weekday: "long", ...dm }).replace(/^./, l => l.toUpperCase()) + ", " + hora(e.inicio);
 }
 
-function salvar(e) {
-  const so = t => t.replace(/[-:]/g, ""), a = el("a", "salvar", "Salvar na minha agenda");
-  const datas = e.diaInteiro ? so(e.inicio) + "/" + so(somar(e.fim, 1)) : so(e.inicio) + "00/" + so(e.fim) + "00";
-  a.href = "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action: "TEMPLATE", text: e.titulo, dates: datas, ctz: "America/Sao_Paulo", location: e.local, details: e.descricao });
-  a.target = "_blank"; a.rel = "noopener"; a.setAttribute("aria-label", "Salvar " + e.titulo + " na minha agenda");
-  return a;
+function acoes(e) {
+  const n = el("div", "acoes-evento"), so = t => t.replace(/[-:]/g, "") + "00";
+  if (e.link && !e.situacao) { const a = el("a", "inscrever", "Fazer inscrição"); a.href = e.link; a.setAttribute("aria-label", "Fazer inscrição em " + e.titulo); n.append(a); }
+  if (e.inicio) {
+    const a = el("a", "salvar", "Salvar na minha agenda");
+    a.href = "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action: "TEMPLATE", text: e.titulo, dates: so(e.inicio) + "/" + so(e.fim || e.inicio), ctz: "America/Sao_Paulo", location: e.local, details: e.link });
+    a.setAttribute("aria-label", "Salvar " + e.titulo + " na minha agenda"); n.append(a);
+  }
+  for (const a of n.children) { a.target = "_blank"; a.rel = "noopener"; }
+  return n;
 }
 
 function lugar(e) {
@@ -193,24 +208,36 @@ function descricao(texto) {
   return p;
 }
 
+function capa(e) {
+  const n = el("div", "capa" + (e.capa ? "" : " padrao")), img = el("img");
+  img.alt = ""; img.src = e.capa || document.querySelector(".marca img").src; n.append(img); return n;
+}
+
+// Do local para baixo, igual no destaque e nos cartões.
+function detalhes(e) {
+  const n = [];
+  if (e.local) n.push(lugar(e));
+  for (const v of e.valores) n.push(el("p", "info", v));
+  if (e.situacao) n.push(el("p", "info", e.situacao));
+  else if (e.prazo) n.push(el("p", "info", "Inscrições até " + formatar(e.prazo, { day: "numeric", month: "long" }) + ", " + hora(e.prazo)));
+  if (e.descricao) { const d = el("details"); d.append(el("summary", "", "Sobre o evento"), descricao(e.descricao)); n.push(d); }
+  return [...n, acoes(e)];
+}
+
 function cartao(e) {
   const n = el("article", "cartao");
-  n.append(el("p", "quando", quando(e)), el("h3", "", e.titulo));
-  if (e.local) n.append(lugar(e));
-  if (e.descricao) n.append(descricao(e.descricao));
-  n.append(salvar(e)); return n;
+  n.append(capa(e), el("p", "quando", quando(e)), el("h3", "", e.titulo), ...detalhes(e));
+  return n;
 }
 
 function desenharDestaque(e) {
   const caixa = $("destaque"); caixa.hidden = !e;
   if (!e) return;
-  const dias = Math.round((data(primeiro(e)) - data(agora())) / 864e5), texto = el("div"), f = el("p", "falta");
-  texto.append(el("p", "", "Próximo evento"), el("h2", "", e.titulo), el("p", "quando", quando(e)));
-  if (e.local) texto.append(lugar(e));
-  texto.append(salvar(e));
-  if (dias > 1) f.append("faltam", el("b", "", dias), "dias");
-  else f.textContent = dias === 1 ? "É amanhã" : dias === 0 ? "É hoje" : "Acontecendo agora";
-  caixa.replaceChildren(texto, f);
+  const texto = el("div"), f = el("p", "falta"), dias = e.inicio ? Math.round((data(primeiro(e)) - data(agora())) / 864e5) : null;
+  if (dias > 1) f.append("Faltam", el("b", "", dias), "dias");
+  else if (e.inicio) f.textContent = dias === 1 ? "É amanhã" : dias === 0 ? "É hoje" : "Acontecendo agora";
+  texto.append(el("p", "", e.tipo || "Próximo evento"), el("h2", "", e.titulo), el("p", "quando", quando(e)), ...(f.childNodes.length ? [f] : []), ...detalhes(e));
+  caixa.replaceChildren(capa(e), texto);
 }
 
 function desenhar() {
@@ -219,10 +246,10 @@ function desenhar() {
   if (!eventos && !falhou) { caixa.replaceChildren(el("p", "aviso", "Carregando…")); return; }
   if (!lista.length) { caixa.replaceChildren($("sem-eventos").content.cloneNode(true)); return; }
   // O destaque já mostra o primeiro.
-  for (const e of lista.slice(1)) { const m = primeiro(e).slice(0, 7); meses.set(m, [...(meses.get(m) || []), e]); }
+  for (const e of lista.slice(1)) { const m = e.inicio.slice(0, 7); meses.set(m, [...(meses.get(m) || []), e]); }
   caixa.replaceChildren(...[...meses].map(([m, itens]) => {
     const s = el("section", "mes"), g = el("div", "grade");
-    g.append(...itens.map(cartao)); s.append(el("h2", "", nomeMes(m)), g); return s;
+    g.append(...itens.map(cartao)); s.append(el("h2", "", m ? nomeMes(m) : "Data a definir"), g); return s;
   }));
 }
 

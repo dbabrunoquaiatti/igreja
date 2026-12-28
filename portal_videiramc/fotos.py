@@ -16,7 +16,7 @@ from pathlib import Path
 from PIL import Image
 
 TOKEN_INICIAL = os.environ.get("INSTAGRAM_TOKEN", "").strip()
-QUANTAS = int(os.environ.get("INSTAGRAM_FOTOS", "12"))
+QUANTAS = 6
 API = "https://graph.instagram.com"
 CAMPOS = "id,media_type,media_url,permalink,children{media_type,media_url}"
 INTERVALO = 30 * 60            # segundos entre consultas ao Instagram
