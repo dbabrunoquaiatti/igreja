@@ -20,7 +20,7 @@ ENDERECO = os.environ.get("HOST", "127.0.0.1")
 PORTA = int(os.environ.get("PORT", "8090"))
 PASTA = Path(__file__).resolve().parent
 # Só as páginas são públicas; o resto da pasta não é servido.
-PAGINAS = {"/", "/index.html", "/agenda.html", "/eventos.html"}
+PAGINAS = {"/", "/index.html", "/agenda.html", "/eventos.html", "/pastores.html"}
 
 
 class Portal(SimpleHTTPRequestHandler):
