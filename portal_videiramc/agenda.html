@@ -163,6 +163,16 @@ main{padding:2rem var(--lado) 2.5rem}
 body{min-height:100vh}
 footer{position:sticky;top:100vh;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem 1.5rem;padding:1.5rem var(--lado,1.5rem) max(1.5rem,env(safe-area-inset-bottom));background:var(--uva);color:var(--sobre-uva)}
 footer :focus-visible{outline-color:var(--folha)}
+/* Convite para avaliar, em destaque no alto do rodapé */
+.convite{flex:1 0 100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem 2rem;padding:0 0 1.5rem;border-bottom:1px solid rgba(255,255,255,.22)}
+.convite div{flex:1 1 18rem;max-width:44rem}
+.convite h2{font-size:1.5rem;line-height:1.15;font-weight:700;letter-spacing:-.015em}
+.convite p{margin-top:.375rem;color:var(--sobre-uva-suave);text-wrap:pretty}
+.convite a{flex:0 1 auto;display:flex;align-items:center;justify-content:center;gap:.625rem;min-height:54px;padding:.75rem 1.5rem;border-radius:8px;background:var(--folha);color:#231728;font-weight:700;text-decoration:none}
+.convite a:focus-visible{outline-color:#fff}
+.convite svg{flex:none;width:22px;height:22px;fill:currentColor}
+@media (max-width:43.74rem){.convite a{width:100%}}
+@media (hover:hover){.convite a:hover{background:#bfe3a5}}
 .assinatura{display:flex;align-items:center;gap:.75rem;font-weight:600;line-height:1.25}
 .assinatura img{display:block;width:auto;height:2.5rem}
 .redes h2{font-size:max(.875rem,12px);line-height:1.25;font-weight:600;letter-spacing:0}
@@ -208,6 +218,13 @@ footer :focus-visible{outline-color:var(--folha)}
   </div>
 </main>
 <footer>
+  <section class="convite" aria-labelledby="t-avaliar">
+    <div>
+      <h2 id="t-avaliar">Conte como foi sua visita</h2>
+      <p>Sua avaliação ajuda outras pessoas a conhecer a igreja. Se o Google não abrir, use esta página no navegador do celular.</p>
+    </div>
+    <a id="avaliar" target="_blank" rel="noopener" href="https://search.google.com/local/writereview?placeid=ChIJHZpv18tpzpQR3eoZBX_fB6A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6.1 6.6.9-4.8 4.6 1.2 6.6-5.9-3.2-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9Z"/></svg>Escrever avaliação no Google</a>
+  </section>
   <div class="assinatura"><img id="logo-rodape" alt=""><span>Igreja Videira<br>Mauá Centro</span></div>
   <div class="redes">
     <h2>Redes Sociais</h2>
