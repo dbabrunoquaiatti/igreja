@@ -287,7 +287,7 @@ function salvar(e) {
 }
 
 function inscricao(e) {
-  const aberta = e.link && !e.situacao && !acabou(e), n = el(aberta ? "a" : "button", "inscrever", aberta ? "Link de inscrição" : "Link Indisponível");
+  const aberta = e.link && !e.situacao && !acabou(e), n = el(aberta ? "a" : "button", "inscrever", aberta ? "Link de inscrição" : acabou(e) ? "Evento encerrado" : "Link Indisponível");
   if (aberta) { n.href = e.link; n.target = "_blank"; n.rel = "noopener"; } else { n.type = "button"; n.disabled = true; }
   return n;
 }
