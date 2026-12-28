@@ -45,6 +45,11 @@ class Portal(SimpleHTTPRequestHandler):
         capa = re.fullmatch(r"/api/eventos/(\d+-[0-9a-f]{10})\.jpg", rota)
         if capa:
             return self.responder_foto(grex.capa(capa.group(1)))
+        retrato = re.fullmatch(r"/api/pastores/(\d+-[0-9a-f]{10})\.jpg", rota)
+        if retrato:
+            return self.responder_foto(grex.retrato(retrato.group(1)))
+        if rota == "/api/pastores":
+            return self.responder({"pastores": grex.ler_pastores()})
         if rota == "/api/eventos":
             return self.responder({"eventos": grex.ler_eventos(), "situacao": grex.situacao})
         return super().do_GET()

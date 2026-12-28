@@ -98,7 +98,15 @@ html:has(.modal[open]){overflow:hidden;scrollbar-gutter:stable}
 h1{font-size:clamp(2.25rem,11vw,3.25rem);line-height:1;font-weight:700;letter-spacing:-.025em}
 
 main{padding:2rem var(--lado) 2.5rem}
-.em-breve{display:grid;justify-items:center;gap:1rem;margin-top:1.5rem;padding:3rem 1.5rem;border:1px solid var(--linha);border-radius:12px;background:var(--campo);text-align:center;font-size:1.1875rem;font-weight:600;text-wrap:balance}
+.pastores{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1.5rem;padding:0;list-style:none}
+.pastor{overflow:hidden;border:1px solid var(--linha);border-radius:12px;background:var(--campo)}
+.retrato{display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;background:#3a1747}
+.retrato img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.retrato svg{width:35%;fill:none;stroke:#a6d388;stroke-width:1.25;stroke-linecap:round}
+.pastor h2{padding:.75rem .875rem .875rem;font-size:1.0625rem;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere}
+@media (min-width:40rem){.pastores{grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem}.pastor h2{padding:1rem 1.25rem 1.125rem;font-size:1.25rem}}
+.aviso{margin-top:1.5rem;color:var(--suave)}
+.em-breve:not([hidden]){display:grid;justify-items:center;gap:1rem;margin-top:1.5rem;padding:3rem 1.5rem;border:1px solid var(--linha);border-radius:12px;background:var(--campo);text-align:center;font-size:1.1875rem;font-weight:600;text-wrap:balance}
 .em-breve svg{width:64px;height:64px;fill:none;stroke:var(--acao);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:72rem){main{padding-top:2.5rem}}
 /* Rodapé roxo como o menu, sempre no fim da tela mesmo quando a página é curta */
@@ -140,7 +148,9 @@ footer :focus-visible{outline-color:var(--folha)}
 
 <main>
   <h1>Pastores</h1>
-  <div class="em-breve"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.8-5.5 6.5-5.5s6.5 2 6.5 5.5M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.9c2.2.7 3.5 2.4 3.5 5.1"/></svg><p>Em breve você vai conhecer nossos pastores por aqui.</p></div>
+  <p class="aviso so-js" id="aviso" role="status">Carregando os pastores…</p>
+  <ul class="pastores" id="pastores"></ul>
+  <div class="em-breve" id="em-breve" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.8-5.5 6.5-5.5s6.5 2 6.5 5.5M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.9c2.2.7 3.5 2.4 3.5 5.1"/></svg><p>Em breve você vai conhecer nossos pastores por aqui.</p></div>
 </main>
 <footer>
   <section class="convite" aria-labelledby="t-avaliar">
@@ -183,6 +193,23 @@ const rotulo = () => {
 };
 $("tema").onclick = () => { raiz.dataset.tema = escuro() ? "light" : "dark"; try { localStorage.setItem("tema", raiz.dataset.tema); } catch (e) {} rotulo(); };
 sistema.addEventListener?.("change", rotulo); rotulo();
+
+/* Pastores: o servidor lê do Grex e manda só nome e foto */
+(async () => {
+  let lista = [];
+  try {
+    const r = await fetch("api/pastores");
+    if (r.ok) lista = (await r.json()).pastores;
+  } catch (e) {}
+  $("pastores").append(...lista.map(p => {
+    const n = el("li", "pastor"), foto = el("div", "retrato");
+    const semFoto = () => foto.replaceChildren(document.querySelector("#login svg").cloneNode(true));
+    if (p.foto) { const img = new Image(); img.onerror = semFoto; img.alt = ""; img.loading = "lazy"; img.src = p.foto; foto.append(img); }
+    else semFoto();
+    n.append(foto, el("h2", "", p.nome)); return n;
+  }));
+  $("aviso").hidden = true; $("em-breve").hidden = !!lista.length;
+})();
 
 // Tocar fora fecha qualquer um dos modais.
 for (const m of document.querySelectorAll(".modal")) m.addEventListener("click", e => {

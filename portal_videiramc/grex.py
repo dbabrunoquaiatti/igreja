@@ -1,7 +1,8 @@
-"""Lê os eventos do Grex pelo integrador e entrega à página só o que é público.
+"""Lê os eventos e os pastores do Grex pelo integrador e entrega às páginas só o que é público.
 
-Precisa da variável GREX_TOKEN. A resposta do integrador traz arrecadação, inscritos e nomes de
-responsáveis: nada disso sai daqui, porque _publico() monta cada evento campo a campo.
+Precisa da variável GREX_TOKEN. A resposta do integrador traz arrecadação, inscritos, nomes de
+responsáveis e datas de nascimento: nada disso sai daqui, porque cada evento e cada pastor é
+montado campo a campo.
 """
 import base64
 import hashlib
@@ -17,7 +18,7 @@ from zoneinfo import ZoneInfo
 
 from PIL import Image
 
-ENDERECO = "https://videiramc.qbdigital.com.br/webhook/grex-eventos"
+ENDERECO = "https://videiramc.qbdigital.com.br/webhook/grex-"  # + eventos ou pessoas
 TOKEN = os.environ.get("GREX_TOKEN", "").strip()
 FUSO = ZoneInfo("America/Sao_Paulo")
 VALIDADE = 600      # segundos entre consultas, somando todos os visitantes (o Grex muda a cada 6 horas)
@@ -26,6 +27,8 @@ CAPA_MAX = 1000     # reduz as capas para não pesar no Wi-Fi
 
 _trava = threading.Lock()
 _eventos, _capas, _proxima = [], {}, 0.0
+_trava_pastores = threading.Lock()
+_pastores, _retratos, _proxima_pastores = [], {}, 0.0
 situacao = "ainda não consultado" if TOKEN else "falta a variável GREX_TOKEN no servidor"
 if not TOKEN:
     print(f"Grex: {situacao}", flush=True)
@@ -62,13 +65,12 @@ def _valores(lista, agora):
     return textos
 
 
-def _capa(e, capas):
-    """Guarda a capa reduzida e devolve o endereço dela. Horizontal, senão vertical, senão nenhuma."""
-    b64 = e.get("capa_base64") or e.get("capa_mobile_base64")
+def _imagem(rota, id_grex, b64, antigas, novas):
+    """Guarda a imagem reduzida e devolve o endereço dela."""
     if not b64:
         return ""
-    nome = f"{int(e['id_grex'])}-{hashlib.sha256(b64.encode()).hexdigest()[:10]}"
-    if nome not in _capas:
+    nome = f"{int(id_grex)}-{hashlib.sha256(b64.encode()).hexdigest()[:10]}"
+    if nome not in antigas:
         try:
             foto = Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB")
             foto.thumbnail((CAPA_MAX, CAPA_MAX))
@@ -76,10 +78,10 @@ def _capa(e, capas):
             foto.save(saida, "JPEG", quality=80, progressive=True)
         except (OSError, ValueError):
             return ""
-        capas[nome] = saida.getvalue()
+        novas[nome] = saida.getvalue()
     else:
-        capas[nome] = _capas[nome]
-    return f"api/eventos/{nome}.jpg"
+        novas[nome] = antigas[nome]
+    return f"api/{rota}/{nome}.jpg"
 
 
 def _publico(e, agora, capas):
@@ -99,7 +101,8 @@ def _publico(e, agora, capas):
         "prazo": prazo.strftime("%Y-%m-%dT%H:%M") if prazo and not encerrada else "",
         "situacao": "Inscrições encerradas" if encerrada else "Vagas esgotadas" if e.get("tem_vagas") is False else "",
         "link": link if link.startswith("https://") else "",
-        "capa": _capa(e, capas),
+        # Horizontal, senão vertical, senão nenhuma
+        "capa": _imagem("eventos", e["id_grex"], e.get("capa_base64") or e.get("capa_mobile_base64"), _capas, capas),
     }
 
 
@@ -116,6 +119,30 @@ def interpretar(resposta, agora):
     return eventos, capas
 
 
+def interpretar_pastores(resposta):
+    """Só nome e foto de quem tem a função Pastor, em ordem alfabética."""
+    retratos, pastores = {}, []
+    for p in resposta["pessoas"]:
+        if _texto(p.get("funcao")).lower() not in ("pastor", "pastora") or not _texto(p.get("nome")):
+            continue
+        pastores.append({
+            "nome": _texto(p["nome"]),
+            "foto": _imagem("pastores", p["id_grex"], p.get("foto_base64"), _retratos, retratos),
+        })
+    pastores.sort(key=lambda p: p["nome"].casefold())
+    return pastores, retratos
+
+
+def _consultar(assunto):
+    pedido = urllib.request.Request(ENDERECO + assunto, headers={"x-token": TOKEN, "User-Agent": "portal-videiramc"})
+    with urllib.request.urlopen(pedido, timeout=15) as r:
+        return json.load(r)
+
+
+def _motivo(erro):
+    return f"HTTP {erro.code}" if isinstance(erro, urllib.error.HTTPError) else type(erro).__name__
+
+
 def ler_eventos():
     """Eventos públicos. Numa falha, vale a última leitura."""
     global _eventos, _capas, _proxima, situacao
@@ -124,18 +151,35 @@ def ler_eventos():
     with _trava:
         if time.monotonic() >= _proxima:
             try:
-                pedido = urllib.request.Request(ENDERECO, headers={"x-token": TOKEN, "User-Agent": "portal-videiramc"})
-                with urllib.request.urlopen(pedido, timeout=15) as r:
-                    _eventos, _capas = interpretar(json.load(r), datetime.now(FUSO))
+                _eventos, _capas = interpretar(_consultar("eventos"), datetime.now(FUSO))
                 situacao = "ok"
                 _proxima = time.monotonic() + VALIDADE
             except Exception as erro:
-                motivo = f"HTTP {erro.code}" if isinstance(erro, urllib.error.HTTPError) else type(erro).__name__
-                situacao = f"não deu para ler os eventos ({motivo})"
+                situacao = f"não deu para ler os eventos ({_motivo(erro)})"
                 print(f"Grex: {situacao}", flush=True)
                 _proxima = time.monotonic() + ESPERA_ERRO
         return _eventos
 
 
+def ler_pastores():
+    """Pastores com nome e foto. Numa falha, vale a última leitura."""
+    global _pastores, _retratos, _proxima_pastores
+    if not TOKEN:
+        return []
+    with _trava_pastores:
+        if time.monotonic() >= _proxima_pastores:
+            try:
+                _pastores, _retratos = interpretar_pastores(_consultar("pessoas"))
+                _proxima_pastores = time.monotonic() + VALIDADE
+            except Exception as erro:
+                print(f"Grex: não deu para ler os pastores ({_motivo(erro)})", flush=True)
+                _proxima_pastores = time.monotonic() + ESPERA_ERRO
+        return _pastores
+
+
 def capa(nome):
     return _capas.get(nome)
+
+
+def retrato(nome):
+    return _retratos.get(nome)
