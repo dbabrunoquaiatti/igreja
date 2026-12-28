@@ -131,10 +131,10 @@ def _aniversario(valor):
 
 
 def interpretar_pastores(resposta):
-    """Só nome, foto e dia do aniversário de quem tem a função Pastor, em ordem alfabética."""
+    """Só nome, foto e dia do aniversário dos pastores e obreiros, juntos em ordem alfabética."""
     retratos, pastores = {}, []
     for p in resposta["pessoas"]:
-        if _texto(p.get("funcao")).lower() not in ("pastor", "pastora") or not _texto(p.get("nome")):
+        if _texto(p.get("funcao")).lower() not in ("pastor", "pastora", "obreiro", "obreira") or not _texto(p.get("nome")):
             continue
         nomes = _texto(p["nome"]).split()
         pastores.append({
