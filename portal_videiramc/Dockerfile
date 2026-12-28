@@ -6,6 +6,8 @@ ENV PYTHONUNBUFFERED=1 \
     PORT=8080
 # Configure no deploy:
 #   WIFI_NOME → nome da rede Wi-Fi que aparece na barra de velocidade
+#   INSTAGRAM_TOKEN → token da API do Instagram, para as fotos do slide
+#   INSTAGRAM_FOTOS → quantas fotos mostrar (opcional, padrão 12)
 #   AGENDA_ID → outra agenda pública do Google (opcional)
 #   AGENDA_OCULTAR → palavras que escondem eventos, como "niver,reunião" (opcional)
 
@@ -14,9 +16,13 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY servidor.py agenda.py index.html agenda.html eventos.html ./
+COPY servidor.py agenda.py fotos.py index.html agenda.html eventos.html ./
 
-RUN groupadd -r appuser && useradd -r -g appuser -d /app appuser
+RUN groupadd -r appuser && useradd -r -g appuser -d /app appuser \
+    && mkdir dados && chown appuser:appuser dados
+
+# Guarda o token renovado do Instagram: monte um volume aqui no deploy
+VOLUME ["/app/dados"]
 
 USER appuser
 
