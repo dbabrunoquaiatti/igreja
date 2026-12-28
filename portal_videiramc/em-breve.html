@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Em breve | Igreja Videira Mauá Centro</title>
+<meta name="theme-color" content="#4b1e5a">
+<script>
+try { const t = localStorage.getItem("tema"); if (t === "dark" || t === "light") document.documentElement.dataset.tema = t; } catch (e) {}
+</script>
+<style>
+:root{color-scheme:light;--fundo:#f5f3f7;--tinta:#231728;--suave:#635669;--acao:#2b6631}
+:root[data-tema=dark]{color-scheme:dark;--fundo:#1a1220;--tinta:#f1eaf3;--suave:#b9a9c0;--acao:#a6d388}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]){color-scheme:dark;--fundo:#1a1220;--tinta:#f1eaf3;--suave:#b9a9c0;--acao:#a6d388}}
+*{box-sizing:border-box;margin:0}
+body{display:grid;place-content:center;min-height:100vh;padding:1.5rem;background:var(--fundo);color:var(--tinta);font:400 1.0625rem/1.5 system-ui,sans-serif;text-align:center}
+#pagina{color:var(--suave);font-weight:600}
+h1{font-size:clamp(2.25rem,11vw,4rem);line-height:1.1;letter-spacing:-.025em}
+a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:1.25rem;color:var(--acao);font-weight:600;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--acao);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <p id="pagina"></p>
+  <h1>Em breve</h1>
+  <a href="index.html">Voltar ao início</a>
+</main>
+<script>
+document.getElementById("pagina").textContent = { "#agenda": "Agenda", "#eventos": "Eventos", "#login": "Login" }[location.hash] || "";
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+services:
+  portal-videiramc:
+    build: .
+    container_name: portal-videiramc
+    ports:
+      - "8080:8080"
+    environment:
+      # Nome da rede que aparece na página. Vazio, mostra "Wi-Fi não identificado".
+      WIFI_NOME: "${WIFI_NOME:-}"
+    restart: unless-stopped
