@@ -23,8 +23,9 @@ try { const t = localStorage.getItem("tema"); if (t === "dark" || t === "light")
 :root[data-tema=dark]{color-scheme:dark;--fundo:#1a1220;--tinta:#f1eaf3;--suave:#b9a9c0;--linha:#43334b;--uva:#3a1747;--acao:#a6d388;--sobre-acao:#16240f;--campo:#261b2d;--contorno:#8f7c98;--erro:#ffa9a9;}
 @media (prefers-color-scheme:dark){:root:not([data-tema=light]){color-scheme:dark;--fundo:#1a1220;--tinta:#f1eaf3;--suave:#b9a9c0;--linha:#43334b;--uva:#3a1747;--acao:#a6d388;--sobre-acao:#16240f;--campo:#261b2d;--contorno:#8f7c98;--erro:#ffa9a9;}}
 *{box-sizing:border-box;margin:0}
-html{overflow-y:scroll} /* a barra de rolagem sempre ocupa o mesmo espaço: o menu não se mexe entre as páginas */
-body{font:400 1.0625rem/1.5 "Bricolage",system-ui,sans-serif;background:var(--fundo);color:var(--tinta);-webkit-text-size-adjust:100%}
+@media (hover:hover){html{overflow-y:scroll}} /* a barra de rolagem sempre ocupa o mesmo espaço: o menu não se mexe entre as páginas */
+/* O roxo por baixo é a cor que o Safari do iPhone usa no topo da tela e ao puxar a página */
+body{font:400 1.0625rem/1.5 "Bricolage",system-ui,sans-serif;background:linear-gradient(var(--fundo),var(--fundo)) var(--uva);color:var(--tinta);-webkit-text-size-adjust:100%}
 [hidden],html:not(.js) .so-js{display:none!important}
 button,a,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acao);outline-offset:3px}
@@ -52,6 +53,8 @@ a.marca-link{color:inherit;text-decoration:none}
 .atalho span{display:flex;align-items:center;height:32px;padding:0 .5rem;color:#fff;font-size:.875rem;font-weight:600}
 .atalho.entrar span{gap:.375rem;padding:0 .75rem;border:1.5px solid currentColor;border-radius:16px}
 .atalho svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+/* No celular os botões ocupam a linha toda, do alinhamento da logo até a margem direita */
+@media (max-width:31.25rem){.acoes{justify-content:space-between;width:calc(100% + .5rem);margin-left:-.5rem}}
 button.atalho{padding:0;border:0;background:none;cursor:pointer}
 /* Login: janela sobre a página, com o resto ofuscado */
 .modal{width:min(24rem,calc(100% - 3rem));margin:auto;padding:2rem 1.5rem 1.5rem;border:0;border-radius:16px;background:var(--fundo);color:var(--tinta);text-align:center}
@@ -137,7 +140,10 @@ const el = (tag, classe, texto) => { const n = document.createElement(tag); if (
 /* Tema */
 const raiz = document.documentElement, sistema = matchMedia("(prefers-color-scheme: dark)");
 const escuro = () => raiz.dataset.tema ? raiz.dataset.tema === "dark" : sistema.matches;
-const rotulo = () => $("tema").setAttribute("aria-checked", escuro());
+const rotulo = () => {
+  $("tema").setAttribute("aria-checked", escuro());
+  document.querySelector("meta[name=theme-color]").content = escuro() ? "#3a1747" : "#4b1e5a";
+};
 $("tema").onclick = () => { raiz.dataset.tema = escuro() ? "light" : "dark"; try { localStorage.setItem("tema", raiz.dataset.tema); } catch (e) {} rotulo(); };
 sistema.addEventListener?.("change", rotulo); rotulo();
 
