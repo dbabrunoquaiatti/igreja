@@ -31,8 +31,9 @@ button,a,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acao);outline-offset:3px}
 
 :root{--lado:1.5rem;--alerta:#a35a00}
-:root[data-tema=dark]{--alerta:#f5b84b}
-@media (prefers-color-scheme:dark){:root:not([data-tema=light]){--alerta:#f5b84b}}
+:root{--janela:#fff;--borda-janela:#d9d0de}
+:root[data-tema=dark]{--alerta:#f5b84b;--janela:#3b2b47;--borda-janela:#8f7c98}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]){--alerta:#f5b84b;--janela:#3b2b47;--borda-janela:#8f7c98}}
 .topo{position:relative;overflow:hidden;background:var(--uva);color:var(--sobre-uva);padding:max(1.25rem,env(safe-area-inset-top)) var(--lado) 1rem}
 .topo :focus-visible{outline-color:var(--folha)}
 .barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem}
@@ -81,7 +82,7 @@ main{padding:2rem var(--lado) 2.5rem}
 .falta b{margin:0 .35rem;font-size:2.25rem;line-height:1;letter-spacing:-.03em}
 .destaque .quando{margin-top:.625rem;color:#fff;font-weight:600}
 /* A capa aparece inteira, sem corte; sem capa, entra a logo */
-.capa{display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#3a1747}
+.capa{display:grid;grid-template:100%/100%;place-items:center;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#3a1747}
 .capa img{display:block;width:100%;height:100%;object-fit:contain}
 .capa.padrao img{width:auto;height:45%}
 .cartao .capa{margin:-1.125rem -1.25rem 1rem;border-radius:11px 11px 0 0}
@@ -90,15 +91,20 @@ main{padding:2rem var(--lado) 2.5rem}
 .sobre-evento{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--acao);font-size:.9375rem;font-weight:600;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
 .destaque .sobre-evento{color:var(--folha)}
 /* Modal "Sobre o evento" */
-#modal-evento{width:min(34rem,calc(100% - 2rem));padding:1.25rem;text-align:left}
+#modal-evento{width:min(34rem,calc(100% - 2rem));max-height:calc((100% - 2rem)*.8);padding:1rem 1.25rem 1.25rem;border:1px solid var(--borda-janela);background:var(--janela);text-align:left}
+#modal-evento::backdrop{background:rgba(10,6,14,.75)}
+#modal-evento .capa{aspect-ratio:21/9}
+#modal-evento .capa:not(.padrao){background:none}
+/* O X fica preso no alto enquanto o texto rola */
+#modal-evento .fechar{position:sticky;top:.75rem;z-index:1;display:grid;place-items:center;width:44px;height:44px;min-height:0;margin:0 0 -44px auto;border-radius:50%;background:#c62828;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#modal-evento .fechar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.75;stroke-linecap:round}
 #modal-evento h2{margin-top:1rem;font-size:1.5rem;overflow-wrap:anywhere}
 #modal-evento p{margin-top:.25rem;overflow-wrap:anywhere}
 #modal-evento .quando{color:var(--acao);font-weight:600}
 #modal-evento .descricao{margin-top:.875rem}
 #modal-evento .info{color:var(--tinta)}
 #modal-evento .inscrever{justify-content:center;font-size:1rem;width:100%;min-height:50px;margin-top:1.25rem}
-#modal-evento .inscrever:disabled{background:var(--linha);color:var(--suave)}
-#modal-evento .fechar{margin-top:.5rem;background:none;color:var(--acao)}
+#modal-evento .inscrever:disabled{border:1px solid var(--contorno);background:none;color:var(--suave)}
 /* Última linha: "Sobre o evento" à esquerda e a inscrição no canto direito */
 .rodape{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem .75rem;margin-top:auto;padding-top:.5rem}
 .rodape .inscrever{margin-left:auto}
@@ -164,7 +170,10 @@ main{padding:2rem var(--lado) 2.5rem}
   <button type="button" id="fechar-login">Entendi</button>
 </dialog>
 
-<dialog class="modal" id="modal-evento" aria-labelledby="t-evento"></dialog>
+<dialog class="modal" id="modal-evento" aria-labelledby="t-evento">
+  <button class="fechar" id="fechar-evento" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+  <div id="evento"></div>
+</dialog>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -249,11 +258,13 @@ function detalhes(e) {
 }
 
 function abrirEvento(e) {
-  const m = $("modal-evento"), t = el("h2", "", e.titulo), f = el("button", "fechar", "Fechar");
-  t.id = "t-evento"; f.type = "button"; f.onclick = () => m.close ? m.close() : m.removeAttribute("open");
-  m.replaceChildren(capa(e), t, el("p", "quando", quando(e)), ...detalhes(e), ...(e.descricao ? [descricao(e.descricao)] : []), inscricao(e), f);
+  const m = $("modal-evento"), t = el("h2", "", e.titulo);
+  t.id = "t-evento";
+  $("evento").replaceChildren(capa(e), t, el("p", "quando", quando(e)), ...detalhes(e), ...(e.descricao ? [descricao(e.descricao)] : []), inscricao(e));
   m.showModal ? m.showModal() : m.setAttribute("open", ""); m.scrollTop = 0;
 }
+
+$("fechar-evento").onclick = () => { const m = $("modal-evento"); m.close ? m.close() : m.removeAttribute("open"); };
 
 function rodape(e) {
   const n = el("div", "rodape"), b = el("button", "sobre-evento", "Sobre o evento");
